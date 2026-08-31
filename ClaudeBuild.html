@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adventurer's Ledger — Character Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --parchment-light:#ecdfc0;
+    --parchment-mid:#ddc79c;
+    --parchment-dark:#c8ac78;
+    --ink:#2a2018;
+    --ink-soft:#4a3b2a;
+    --leather:#4a3220;
+    --leather-dark:#2a1c11;
+    --gold:#a97c1f;
+    --gold-bright:#d4af37;
+    --blood:#7a1f1f;
+    --blood-bright:#a32323;
+    --green-good:#3f5d33;
+  }
+
+  *{box-sizing:border-box;}
+
+  body{
+    margin:0;
+    min-height:100vh;
+    padding:32px 16px;
+    font-family:'EB Garamond', serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 20% 20%, rgba(0,0,0,0.05), transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(0,0,0,0.06), transparent 45%),
+      linear-gradient(135deg, #1c130c, #2a1c11 40%, #1c130c);
+    display:flex;
+    justify-content:center;
+  }
+
+  h1,h2,h3,.display{
+    font-family:'Cinzel', serif;
+    letter-spacing:0.02em;
+    color:var(--ink);
+    margin:0;
+  }
+
+  /* ---------- The Tome (main frame) ---------- */
+  .tome{
+    width:100%;
+    max-width:980px;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(255,255,255,0.25), transparent 30%),
+      radial-gradient(circle at 85% 90%, rgba(0,0,0,0.08), transparent 35%),
+      radial-gradient(circle at 60% 40%, rgba(0,0,0,0.05), transparent 45%),
+      linear-gradient(160deg, var(--parchment-light), var(--parchment-mid) 55%, var(--parchment-dark));
+    border:10px solid var(--leather);
+    border-radius:6px;
+    box-shadow:
+      0 0 0 3px var(--leather-dark),
+      0 25px 60px rgba(0,0,0,0.55);
+    padding:36px 40px 44px;
+    position:relative;
+  }
+  .tome::before, .tome::after{
+    content:"";
+    position:absolute;
+    width:34px; height:34px;
+    border:3px solid var(--gold);
+    opacity:0.75;
+  }
+  .tome::before{ top:14px; left:14px; border-right:none; border-bottom:none; }
+  .tome::after{ bottom:14px; right:14px; border-left:none; border-top:none; }
+
+  /* ---------- Header ---------- */
+  .ledger-header{
+    text-align:center;
+    padding-bottom:18px;
+    margin-bottom:26px;
+    border-bottom:2px solid var(--ink-soft);
+  }
+  .ledger-header h1{
+    font-size:2.1rem;
+    text-transform:uppercase;
+  }
+  .ledger-header .subtitle{
+    font-style:italic;
+    color:var(--ink-soft);
+    font-size:0.95rem;
+    margin-top:4px;
+  }
+
+  .name-row{
+    display:flex;
+    justify-content:center;
+    margin:18px 0 14px;
+  }
+  .name-row input{
+    text-align:center;
+    font-family:'Cinzel', serif;
+    font-size:1.5rem;
+    font-weight:600;
+    background:transparent;
+    border:none;
+    border-bottom:2px solid var(--ink-soft);
+    color:var(--ink);
+    padding:4px 10px;
+    width:min(90%, 460px);
+  }
+  .name-row input:focus{ outline:none; border-color:var(--gold); }
+  .name-row input::placeholder{ color:#7a6a52; font-weight:500; }
+
+  .meta-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:14px 28px;
+    justify-content:center;
+  }
+  .meta-field{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    min-width:110px;
+  }
+  .meta-field label{
+    font-family:'Cinzel', serif;
+    font-size:0.68rem;
+    letter-spacing:0.08em;
+    color:var(--ink-soft);
+    margin-bottom:3px;
+  }
+  .meta-field input{
+    font-family:'EB Garamond', serif;
+    font-size:1.02rem;
+    text-align:center;
+    background:rgba(255,255,255,0.25);
+    border:1px solid var(--ink-soft);
+    border-radius:3px;
+    padding:5px 8px;
+    width:120px;
+    color:var(--ink);
+  }
+  .meta-field input:focus{ outline:none; border-color:var(--gold); background:rgba(255,255,255,0.45); }
+
+  /* ---------- Panels ---------- */
+  .panel{
+    margin-top:26px;
+    background:rgba(255,255,255,0.18);
+    border:1px solid var(--ink-soft);
+    border-radius:4px;
+    padding:20px 22px;
+  }
+  .panel h2{
+    font-size:1.15rem;
+    text-transform:uppercase;
+    padding-bottom:8px;
+    margin-bottom:16px;
+    border-bottom:1px solid var(--ink-soft);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .panel h2::before{
+    content:"";
+    display:block;
+    width:8px; height:8px;
+    background:var(--gold);
+    transform:rotate(45deg);
+  }
+
+  .grid-two{
+    display:grid;
+    grid-template-columns:1.1fr 1fr;
+    gap:20px;
+  }
+  @media(max-width:720px){ .grid-two{ grid-template-columns:1fr; } }
+
+  /* ---------- Ability Scores ---------- */
+  .ability-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+  }
+  .ability-box{
+    background:rgba(255,255,255,0.35);
+    border:1px solid var(--ink-soft);
+    border-radius:6px;
+    text-align:center;
+    padding:10px 6px 12px;
+  }
+  .ability-box label{
+    font-family:'Cinzel', serif;
+    font-size:0.72rem;
+    letter-spacing:0.1em;
+    color:var(--ink-soft);
+  }
+  .ability-box input.score{
+    width:56px;
+    text-align:center;
+    font-family:'Cinzel', serif;
+    font-size:1.3rem;
+    font-weight:600;
+    background:transparent;
+    border:none;
+    border-bottom:1px solid var(--ink-soft);
+    color:var(--ink);
+    margin:4px 0 2px;
+  }
+  .ability-box input.score:focus{ outline:none; border-color:var(--gold); }
+  .ability-box .mod{
+    font-size:0.9rem;
+    color:var(--ink-soft);
+    font-style:italic;
+  }
+
+  /* ---------- Combat stats (HP / AC / etc) ---------- */
+  .combat-top{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+    margin-bottom:16px;
+  }
+  .stat-box{
+    background:rgba(255,255,255,0.35);
+    border:1px solid var(--ink-soft);
+    border-radius:6px;
+    text-align:center;
+    padding:8px 4px;
+  }
+  .stat-box label{
+    display:block;
+    font-family:'Cinzel', serif;
+    font-size:0.62rem;
+    letter-spacing:0.08em;
+    color:var(--ink-soft);
+    margin-bottom:3px;
+  }
+  .stat-box input{
+    width:100%;
+    text-align:center;
+    font-family:'Cinzel', serif;
+    font-size:1.15rem;
+    font-weight:600;
+    background:transparent;
+    border:none;
+    color:var(--ink);
+  }
+  .stat-box input:focus{ outline:none; }
+
+  .hp-block{
+    background:rgba(255,255,255,0.3);
+    border:1px solid var(--ink-soft);
+    border-radius:6px;
+    padding:12px 14px;
+  }
+  .hp-numbers{
+    display:flex;
+    align-items:baseline;
+    justify-content:center;
+    gap:8px;
+    margin-bottom:8px;
+  }
+  .hp-numbers input{
+    width:56px;
+    text-align:center;
+    font-family:'Cinzel', serif;
+    font-size:1.3rem;
+    font-weight:600;
+    background:transparent;
+    border:none;
+    border-bottom:1px solid var(--ink-soft);
+    color:var(--ink);
+  }
+  .hp-numbers input:focus{ outline:none; border-color:var(--gold); }
+  .hp-numbers span{ color:var(--ink-soft); font-size:1.1rem; }
+  .hp-label{
+    text-align:center;
+    font-family:'Cinzel', serif;
+    font-size:0.65rem;
+    letter-spacing:0.08em;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+  .hp-bar-track{
+    height:14px;
+    border-radius:8px;
+    background:rgba(0,0,0,0.25);
+    border:1px solid var(--ink-soft);
+    overflow:hidden;
+    margin-bottom:10px;
+  }
+  .hp-bar-fill{
+    height:100%;
+    background:linear-gradient(90deg, var(--green-good), #5b8a49);
+    transition:width 0.35s ease, background 0.35s ease;
+  }
+  .hp-bar-fill.warn{ background:linear-gradient(90deg,#a3791f,#c99a2e); }
+  .hp-bar-fill.danger{ background:linear-gradient(90deg,var(--blood),var(--blood-bright)); }
+
+  .temp-hp-row{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    font-size:0.85rem;
+    color:var(--ink-soft);
+    margin-bottom:10px;
+  }
+  .temp-hp-row input{
+    width:46px;
+    text-align:center;
+    background:rgba(255,255,255,0.4);
+    border:1px solid var(--ink-soft);
+    border-radius:3px;
+    font-family:'EB Garamond', serif;
+    padding:2px 4px;
+  }
+
+  .hp-actions{
+    display:flex;
+    gap:8px;
+    justify-content:center;
+  }
+  .hp-actions button{
+    font-family:'Cinzel', serif;
+    font-size:0.72rem;
+    letter-spacing:0.05em;
+    padding:7px 14px;
+    border-radius:4px;
+    border:1px solid var(--ink-soft);
+    cursor:pointer;
+    background:var(--parchment-light);
+    color:var(--ink);
+    transition:transform 0.1s ease, background 0.2s ease;
+  }
+  .hp-actions button:hover{ transform:translateY(-1px); }
+  #btn-damage{ background:var(--blood); color:#f4e9d8; border-color:var(--blood-bright); }
+  #btn-heal{ background:var(--green-good); color:#f4e9d8; border-color:#5b8a49; }
+
+  /* ---------- Buttons (generic) ---------- */
+  .ghost-btn{
+    font-family:'Cinzel', serif;
+    font-size:0.75rem;
+    letter-spacing:0.05em;
+    padding:8px 16px;
+    border-radius:4px;
+    border:1px solid var(--ink-soft);
+    background:var(--parchment-light);
+    color:var(--ink);
+    cursor:pointer;
+    transition:transform 0.1s ease, background 0.2s ease;
+  }
+  .ghost-btn:hover{ transform:translateY(-1px); background:#f2e6c8; }
+
+  /* ---------- Weapons table ---------- */
+  table.weapons-table{
+    width:100%;
+    border-collapse:collapse;
+  }
+  .weapons-table th{
+    font-family:'Cinzel', serif;
+    font-size:0.68rem;
+    letter-spacing:0.06em;
+    text-align:left;
+    color:var(--ink-soft);
+    border-bottom:1px solid var(--ink-soft);
+    padding:0 8px 6px;
+  }
+  .weapons-table td{
+    padding:6px 8px;
+    border-bottom:1px solid rgba(74,59,42,0.25);
+  }
+  .weapons-table input{
+    width:100%;
+    background:transparent;
+    border:none;
+    font-family:'EB Garamond', serif;
+    font-size:0.98rem;
+    color:var(--ink);
+    padding:3px 2px;
+  }
+  .weapons-table input:focus{ outline:none; background:rgba(255,255,255,0.4); border-radius:3px; }
+  .weapons-table td.col-remove{ text-align:center; width:36px; }
+  .row-remove{
+    background:none;
+    border:none;
+    color:var(--blood);
+    font-size:1.1rem;
+    cursor:pointer;
+    line-height:1;
+  }
+  .row-remove:hover{ color:var(--blood-bright); }
+
+  .add-row-btn{ margin-top:12px; }
+
+  /* ---------- Feats ---------- */
+  .feat-item{
+    background:rgba(255,255,255,0.3);
+    border:1px solid var(--ink-soft);
+    border-radius:5px;
+    padding:10px 12px;
+    margin-bottom:10px;
+    position:relative;
+  }
+  .feat-item .feat-name{
+    width:100%;
+    background:transparent;
+    border:none;
+    font-family:'Cinzel', serif;
+    font-size:1rem;
+    font-weight:600;
+    color:var(--ink);
+    margin-bottom:4px;
+  }
+  .feat-item .feat-name:focus{ outline:none; }
+  .feat-item .feat-desc{
+    width:100%;
+    background:transparent;
+    border:none;
+    font-family:'EB Garamond', serif;
+    font-style:italic;
+    font-size:0.92rem;
+    color:var(--ink-soft);
+    resize:vertical;
+    min-height:36px;
+  }
+  .feat-item .feat-desc:focus{ outline:none; }
+  .feat-remove{
+    position:absolute;
+    top:8px; right:10px;
+    background:none;
+    border:none;
+    color:var(--blood);
+    font-size:1rem;
+    cursor:pointer;
+  }
+  .feat-remove:hover{ color:var(--blood-bright); }
+
+  /* ---------- Dice Roller ---------- */
+  .dice-controls{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:16px;
+    justify-content:center;
+  }
+  .die-btn{
+    font-family:'Cinzel', serif;
+    font-weight:600;
+    font-size:0.95rem;
+    padding:10px 16px;
+    border-radius:6px;
+    border:1px solid var(--ink-soft);
+    background:var(--parchment-light);
+    color:var(--ink);
+    cursor:pointer;
+    transition:transform 0.12s ease, background 0.2s ease;
+  }
+  .die-btn:hover{ transform:translateY(-2px) rotate(-1deg); background:#f2e6c8; }
+  .die-btn.selected{ background:var(--gold-bright); border-color:var(--gold); }
+
+  .roll-config{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:16px;
+    flex-wrap:wrap;
+    margin-bottom:16px;
+  }
+  .roll-config .field{
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .roll-config label{
+    font-family:'Cinzel', serif;
+    font-size:0.7rem;
+    letter-spacing:0.06em;
+    color:var(--ink-soft);
+  }
+  .roll-config input{
+    width:56px;
+    text-align:center;
+    background:rgba(255,255,255,0.4);
+    border:1px solid var(--ink-soft);
+    border-radius:4px;
+    padding:5px 4px;
+    font-family:'EB Garamond', serif;
+  }
+  .roll-config input:focus{ outline:none; border-color:var(--gold); }
+
+  #roll-btn{
+    font-family:'Cinzel', serif;
+    font-size:0.95rem;
+    letter-spacing:0.04em;
+    padding:10px 26px;
+    border-radius:6px;
+    border:1px solid var(--gold);
+    background:linear-gradient(160deg, var(--gold-bright), var(--gold));
+    color:#2a1c0d;
+    font-weight:600;
+    cursor:pointer;
+    box-shadow:0 3px 0 var(--leather-dark);
+  }
+  #roll-btn:active{ transform:translateY(2px); box-shadow:0 1px 0 var(--leather-dark); }
+
+  .result-display{
+    text-align:center;
+    padding:16px 10px 20px;
+    position:relative;
+  }
+  .result-total{
+    font-family:'Cinzel', serif;
+    font-size:2.6rem;
+    font-weight:700;
+    color:var(--ink);
+    transition:color 0.2s ease;
+  }
+  .result-breakdown{
+    font-style:italic;
+    color:var(--ink-soft);
+    font-size:0.9rem;
+    margin-top:2px;
+    min-height:1.2em;
+  }
+  .result-banner{
+    display:inline-block;
+    margin-top:8px;
+    font-family:'Cinzel', serif;
+    font-size:0.85rem;
+    letter-spacing:0.06em;
+    padding:5px 14px;
+    border-radius:20px;
+    opacity:0;
+    transform:translateY(4px);
+    transition:opacity 0.25s ease, transform 0.25s ease;
+  }
+  .result-banner.show{ opacity:1; transform:translateY(0); }
+  .result-banner.crit{ background:var(--gold-bright); color:#2a1c0d; border:1px solid var(--gold); }
+  .result-banner.fumble{ background:var(--blood-bright); color:#f4e9d8; border:1px solid var(--blood); }
+
+  @keyframes goldPulse{
+    0%{ box-shadow:0 0 0 0 rgba(212,175,55,0); }
+    30%{ box-shadow:0 0 40px 12px rgba(212,175,55,0.55); }
+    100%{ box-shadow:0 0 0 0 rgba(212,175,55,0); }
+  }
+  @keyframes fumbleShake{
+    0%,100%{ transform:translateX(0); }
+    20%{ transform:translateX(-6px); }
+    40%{ transform:translateX(6px); }
+    60%{ transform:translateX(-4px); }
+    80%{ transform:translateX(4px); }
+  }
+  .tome.flash-crit{ animation:goldPulse 0.9s ease; }
+  .tome.flash-fumble{ animation:fumbleShake 0.45s ease; }
+
+  /* Chronicle (roll history) */
+  .chronicle{
+    margin-top:8px;
+    max-height:200px;
+    overflow-y:auto;
+    border-top:1px solid var(--ink-soft);
+    padding-top:10px;
+  }
+  .chronicle::-webkit-scrollbar{ width:8px; }
+  .chronicle::-webkit-scrollbar-thumb{ background:var(--ink-soft); border-radius:4px; }
+  .chronicle-entry{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    font-size:0.85rem;
+    padding:5px 10px;
+    border-left:3px solid var(--ink-soft);
+    margin-bottom:5px;
+    background:rgba(255,255,255,0.25);
+  }
+  .chronicle-entry.crit{ border-left-color:var(--gold); background:rgba(212,175,55,0.18); }
+  .chronicle-entry.fumble{ border-left-color:var(--blood); background:rgba(163,35,35,0.14); }
+  .chronicle-entry .ce-desc{ color:var(--ink-soft); }
+  .chronicle-entry .ce-total{ font-weight:600; }
+  .chronicle-empty{ text-align:center; font-style:italic; color:var(--ink-soft); font-size:0.85rem; padding:6px; }
+
+  .footer-note{
+    text-align:center;
+    margin-top:24px;
+    font-size:0.75rem;
+    color:var(--ink-soft);
+    font-style:italic;
+  }
+
+  .autosave-flag{
+    position:fixed;
+    bottom:18px; right:18px;
+    font-family:'Cinzel', serif;
+    font-size:0.7rem;
+    letter-spacing:0.06em;
+    background:var(--leather);
+    color:#e9dcbc;
+    padding:7px 14px;
+    border-radius:20px;
+    opacity:0;
+    transform:translateY(6px);
+    transition:opacity 0.3s ease, transform 0.3s ease;
+    pointer-events:none;
+  }
+  .autosave-flag.show{ opacity:0.92; transform:translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="tome" id="tome">
+
+  <div class="ledger-header">
+    <h1>The Adventurer's Ledger</h1>
+    <div class="subtitle">A record of deeds, wounds, and fortune</div>
+    <div class="name-row">
+      <input type="text" id="char-name" placeholder="Character Name">
+    </div>
+    <div class="meta-row">
+      <div class="meta-field"><label>Class &amp; Level</label><input type="text" id="char-class" placeholder="e.g. Ranger 5"></div>
+      <div class="meta-field"><label>Race</label><input type="text" id="char-race" placeholder="e.g. Half-Elf"></div>
+      <div class="meta-field"><label>Background</label><input type="text" id="char-background" placeholder="e.g. Outlander"></div>
+      <div class="meta-field"><label>Alignment</label><input type="text" id="char-alignment" placeholder="e.g. Chaotic Good"></div>
+    </div>
+  </div>
+
+  <div class="grid-two">
+    <!-- Ability Scores -->
+    <section class="panel">
+      <h2>Ability Scores</h2>
+      <div class="ability-grid" id="ability-grid">
+        <!-- filled by JS -->
+      </div>
+    </section>
+
+    <!-- Combat Stats -->
+    <section class="panel">
+      <h2>Vitals &amp; Combat</h2>
+      <div class="combat-top">
+        <div class="stat-box"><label>Armor Class</label><input type="number" id="stat-ac" value="10"></div>
+        <div class="stat-box"><label>Initiative</label><input type="number" id="stat-init" value="0"></div>
+        <div class="stat-box"><label>Speed</label><input type="number" id="stat-speed" value="30"></div>
+      </div>
+      <div class="hp-block">
+        <div class="hp-label">Hit Points</div>
+        <div class="hp-numbers">
+          <input type="number" id="hp-current" value="10">
+          <span>/</span>
+          <input type="number" id="hp-max" value="10">
+        </div>
+        <div class="hp-bar-track"><div class="hp-bar-fill" id="hp-bar-fill"></div></div>
+        <div class="temp-hp-row">
+          Temporary HP: <input type="number" id="hp-temp" value="0">
+        </div>
+        <div class="hp-actions">
+          <button id="btn-damage" type="button">Take Damage</button>
+          <button id="btn-heal" type="button">Heal</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Weapons -->
+  <section class="panel">
+    <h2>Weapons &amp; Attacks</h2>
+    <table class="weapons-table">
+      <thead>
+        <tr>
+          <th style="width:32%">Weapon</th>
+          <th style="width:18%">Attack Bonus</th>
+          <th style="width:20%">Damage</th>
+          <th style="width:26%">Properties / Notes</th>
+          <th class="col-remove"></th>
+        </tr>
+      </thead>
+      <tbody id="weapons-body"></tbody>
+    </table>
+    <button class="ghost-btn add-row-btn" id="add-weapon">+ Add Weapon</button>
+  </section>
+
+  <!-- Feats -->
+  <section class="panel">
+    <h2>Feats &amp; Traits</h2>
+    <div id="feats-list"></div>
+    <button class="ghost-btn" id="add-feat">+ Add Feat / Trait</button>
+  </section>
+
+  <!-- Dice Roller -->
+  <section class="panel">
+    <h2>Dice Roller</h2>
+    <div class="dice-controls" id="dice-controls">
+      <button class="die-btn" data-sides="4">d4</button>
+      <button class="die-btn" data-sides="6">d6</button>
+      <button class="die-btn" data-sides="8">d8</button>
+      <button class="die-btn" data-sides="10">d10</button>
+      <button class="die-btn" data-sides="12">d12</button>
+      <button class="die-btn selected" data-sides="20">d20</button>
+      <button class="die-btn" data-sides="100">d100</button>
+    </div>
+    <div class="roll-config">
+      <div class="field">
+        <label>Number of Dice</label>
+        <input type="number" id="dice-count" value="1" min="1" max="20">
+      </div>
+      <div class="field">
+        <label>Modifier</label>
+        <input type="number" id="dice-modifier" value="0">
+      </div>
+      <button id="roll-btn" type="button">Roll</button>
+    </div>
+    <div class="result-display">
+      <div class="result-total" id="result-total">—</div>
+      <div class="result-breakdown" id="result-breakdown">Choose a die and roll</div>
+      <div class="result-banner" id="result-banner"></div>
+    </div>
+    <div class="chronicle" id="chronicle">
+      <div class="chronicle-empty">No rolls recorded yet.</div>
+    </div>
+  </section>
+
+  <div class="footer-note">Your ledger is remembered on this device — close the tab and your record will still be here.</div>
+</div>
+
+<div class="autosave-flag" id="autosave-flag">Ledger saved</div>
+
+<script>
+(function(){
+  const ABILITIES = [
+    {key:'str', label:'Strength'},
+    {key:'dex', label:'Dexterity'},
+    {key:'con', label:'Constitution'},
+    {key:'int', label:'Intelligence'},
+    {key:'wis', label:'Wisdom'},
+    {key:'cha', label:'Charisma'}
+  ];
+
+  const abilityGrid = document.getElementById('ability-grid');
+  ABILITIES.forEach(a => {
+    const box = document.createElement('div');
+    box.className = 'ability-box';
+    box.innerHTML = `
+      <label>${a.label}</label><br>
+      <input type="number" class="score" id="ab-${a.key}" value="10" min="1" max="30">
+      <div class="mod" id="mod-${a.key}">+0</div>
+    `;
+    abilityGrid.appendChild(box);
+  });
+
+  function modifierFor(score){
+    return Math.floor((score - 10) / 2);
+  }
+  function formatMod(m){
+    return (m >= 0 ? '+' : '') + m;
+  }
+  function refreshAbilityMods(){
+    ABILITIES.forEach(a => {
+      const scoreEl = document.getElementById(`ab-${a.key}`);
+      const modEl = document.getElementById(`mod-${a.key}`);
+      const score = parseInt(scoreEl.value, 10) || 0;
+      modEl.textContent = formatMod(modifierFor(score));
+    });
+  }
+  ABILITIES.forEach(a => {
+    document.getElementById(`ab-${a.key}`).addEventListener('input', () => {
+      refreshAbilityMods();
+      queueSave();
+    });
+  });
+  refreshAbilityMods();
+
+  /* ---------------- HP ---------------- */
+  const hpCurrent = document.getElementById('hp-current');
+  const hpMax = document.getElementById('hp-max');
+  const hpTemp = document.getElementById('hp-temp');
+  const hpBarFill = document.getElementById('hp-bar-fill');
+
+  function clampHP(){
+    let max = Math.max(0, parseInt(hpMax.value, 10) || 0);
+    let cur = parseInt(hpCurrent.value, 10) || 0;
+    if (cur < 0) cur = 0;
+    if (cur > max) cur = max;
+    hpCurrent.value = cur;
+    hpMax.value = max;
+  }
+  function refreshHPBar(){
+    clampHP();
+    const max = parseInt(hpMax.value, 10) || 0;
+    const cur = parseInt(hpCurrent.value, 10) || 0;
+    const pct = max > 0 ? (cur / max) * 100 : 0;
+    hpBarFill.style.width = pct + '%';
+    hpBarFill.classList.remove('warn', 'danger');
+    if (pct <= 25) hpBarFill.classList.add('danger');
+    else if (pct <= 50) hpBarFill.classList.add('warn');
+  }
+  [hpCurrent, hpMax].forEach(el => el.addEventListener('input', () => { refreshHPBar(); queueSave(); }));
+  hpTemp.addEventListener('input', queueSave);
+
+  document.getElementById('btn-damage').addEventListener('click', () => {
+    const amt = parseInt(prompt('Damage taken:', '1'), 10);
+    if (isNaN(amt) || amt < 0) return;
+    let temp = parseInt(hpTemp.value, 10) || 0;
+    let remaining = amt;
+    if (temp > 0) {
+      const absorbed = Math.min(temp, remaining);
+      temp -= absorbed;
+      remaining -= absorbed;
+      hpTemp.value = temp;
+    }
+    let cur = parseInt(hpCurrent.value, 10) || 0;
+    cur = Math.max(0, cur - remaining);
+    hpCurrent.value = cur;
+    refreshHPBar();
+    queueSave();
+  });
+
+  document.getElementById('btn-heal').addEventListener('click', () => {
+    const amt = parseInt(prompt('Healing received:', '1'), 10);
+    if (isNaN(amt) || amt < 0) return;
+    let cur = parseInt(hpCurrent.value, 10) || 0;
+    const max = parseInt(hpMax.value, 10) || 0;
+    cur = Math.min(max, cur + amt);
+    hpCurrent.value = cur;
+    refreshHPBar();
+    queueSave();
+  });
+
+  refreshHPBar();
+
+  /* ---------------- Weapons ---------------- */
+  const weaponsBody = document.getElementById('weapons-body');
+
+  function addWeaponRow(data){
+    data = data || {};
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="text" class="w-name" placeholder="Longsword" value="${data.name||''}"></td>
+      <td><input type="text" class="w-atk" placeholder="+5" value="${data.atk||''}"></td>
+      <td><input type="text" class="w-dmg" placeholder="1d8+3 slashing" value="${data.dmg||''}"></td>
+      <td><input type="text" class="w-notes" placeholder="Versatile" value="${data.notes||''}"></td>
+      <td class="col-remove"><button type="button" class="row-remove" title="Remove">✕</button></td>
+    `;
+    tr.querySelector('.row-remove').addEventListener('click', () => { tr.remove(); queueSave(); });
+    tr.querySelectorAll('input').forEach(inp => inp.addEventListener('input', queueSave));
+    weaponsBody.appendChild(tr);
+  }
+  document.getElementById('add-weapon').addEventListener('click', () => { addWeaponRow(); queueSave(); });
+
+  /* ---------------- Feats ---------------- */
+  const featsList = document.getElementById('feats-list');
+
+  function addFeat(data){
+    data = data || {};
+    const div = document.createElement('div');
+    div.className = 'feat-item';
+    div.innerHTML = `
+      <button type="button" class="feat-remove" title="Remove">✕</button>
+      <input type="text" class="feat-name" placeholder="Feat or Trait name" value="${data.name||''}">
+      <textarea class="feat-desc" placeholder="What does it do?">${data.desc||''}</textarea>
+    `;
+    div.querySelector('.feat-remove').addEventListener('click', () => { div.remove(); queueSave(); });
+    div.querySelectorAll('input, textarea').forEach(inp => inp.addEventListener('input', queueSave));
+    featsList.appendChild(div);
+  }
+  document.getElementById('add-feat').addEventListener('click', () => { addFeat(); queueSave(); });
+
+  /* ---------------- Dice Roller ---------------- */
+  let selectedSides = 20;
+  const diceControls = document.getElementById('dice-controls');
+  diceControls.querySelectorAll('.die-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      diceControls.querySelectorAll('.die-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedSides = parseInt(btn.dataset.sides, 10);
+    });
+  });
+
+  const resultTotal = document.getElementById('result-total');
+  const resultBreakdown = document.getElementById('result-breakdown');
+  const resultBanner = document.getElementById('result-banner');
+  const chronicle = document.getElementById('chronicle');
+  const tomeEl = document.getElementById('tome');
+  let chronicleCount = 0;
+
+  function rollOne(sides){
+    return Math.floor(Math.random() * sides) + 1;
+  }
+
+  document.getElementById('roll-btn').addEventListener('click', () => {
+    const count = Math.min(20, Math.max(1, parseInt(document.getElementById('dice-count').value, 10) || 1));
+    const modifier = parseInt(document.getElementById('dice-modifier').value, 10) || 0;
+    const rolls = [];
+    for (let i = 0; i < count; i++) rolls.push(rollOne(selectedSides));
+    const sum = rolls.reduce((a,b) => a+b, 0) + modifier;
+
+    const hasNat20 = selectedSides === 20 && rolls.includes(20);
+    const hasNat1 = selectedSides === 20 && rolls.includes(1);
+
+    resultTotal.textContent = sum;
+    const modText = modifier !== 0 ? ` ${modifier >= 0 ? '+' : ''}${modifier}` : '';
+    resultBreakdown.textContent = `${count}d${selectedSides} [${rolls.join(', ')}]${modText}`;
+
+    resultBanner.classList.remove('show', 'crit', 'fumble');
+    tomeEl.classList.remove('flash-crit', 'flash-fumble');
+
+    let entryClass = '';
+    let tagText = '';
+
+    if (hasNat20) {
+      entryClass = 'crit';
+      tagText = '⚜ Critical!';
+      resultBanner.textContent = '⚜ CRITICAL HIT ⚜';
+      resultBanner.classList.add('crit');
+      void tomeEl.offsetWidth;
+      tomeEl.classList.add('flash-crit');
+      requestAnimationFrame(() => resultBanner.classList.add('show'));
+    } else if (hasNat1) {
+      entryClass = 'fumble';
+      tagText = '☠ Fumble!';
+      resultBanner.textContent = '☠ CRITICAL FUMBLE ☠';
+      resultBanner.classList.add('fumble');
+      void tomeEl.offsetWidth;
+      tomeEl.classList.add('flash-fumble');
+      requestAnimationFrame(() => resultBanner.classList.add('show'));
+    }
+
+    chronicleCount++;
+    const emptyMsg = chronicle.querySelector('.chronicle-empty');
+    if (emptyMsg) emptyMsg.remove();
+
+    const entry = document.createElement('div');
+    entry.className = 'chronicle-entry' + (entryClass ? ' ' + entryClass : '');
+    entry.innerHTML = `
+      <span class="ce-desc">#${chronicleCount} — ${count}d${selectedSides}${modText} ${tagText}</span>
+      <span class="ce-total">${sum}</span>
+    `;
+    chronicle.prepend(entry);
+
+    while (chronicle.children.length > 50) {
+      chronicle.removeChild(chronicle.lastChild);
+    }
+  });
+
+  /* ---------------- Autosave (localStorage) ---------------- */
+  const SAVE_KEY = 'adventurers-ledger-save-v1';
+  let saveTimer = null;
+  const autosaveFlag = document.getElementById('autosave-flag');
+
+  function collectState(){
+    const weapons = Array.from(weaponsBody.querySelectorAll('tr')).map(tr => ({
+      name: tr.querySelector('.w-name').value,
+      atk: tr.querySelector('.w-atk').value,
+      dmg: tr.querySelector('.w-dmg').value,
+      notes: tr.querySelector('.w-notes').value
+    }));
+    const feats = Array.from(featsList.querySelectorAll('.feat-item')).map(div => ({
+      name: div.querySelector('.feat-name').value,
+      desc: div.querySelector('.feat-desc').value
+    }));
+    const abilities = {};
+    ABILITIES.forEach(a => abilities[a.key] = document.getElementById(`ab-${a.key}`).value);
+
+    return {
+      name: document.getElementById('char-name').value,
+      klass: document.getElementById('char-class').value,
+      race: document.getElementById('char-race').value,
+      background: document.getElementById('char-background').value,
+      alignment: document.getElementById('char-alignment').value,
+      ac: document.getElementById('stat-ac').value,
+      init: document.getElementById('stat-init').value,
+      speed: document.getElementById('stat-speed').value,
+      hpCurrent: hpCurrent.value,
+      hpMax: hpMax.value,
+      hpTemp: hpTemp.value,
+      abilities,
+      weapons,
+      feats
+    };
+  }
+
+  function queueSave(){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(collectState()));
+        autosaveFlag.classList.add('show');
+        setTimeout(() => autosaveFlag.classList.remove('show'), 1200);
+      } catch (e) { /* storage unavailable — fail silently */ }
+    }, 400);
+  }
+
+  function loadState(){
+    let raw;
+    try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { return; }
+    if (!raw) {
+      addWeaponRow();
+      addFeat();
+      return;
+    }
+    let state;
+    try { state = JSON.parse(raw); } catch (e) { addWeaponRow(); addFeat(); return; }
+
+    document.getElementById('char-name').value = state.name || '';
+    document.getElementById('char-class').value = state.klass || '';
+    document.getElementById('char-race').value = state.race || '';
+    document.getElementById('char-background').value = state.background || '';
+    document.getElementById('char-alignment').value = state.alignment || '';
+    document.getElementById('stat-ac').value = state.ac ?? 10;
+    document.getElementById('stat-init').value = state.init ?? 0;
+    document.getElementById('stat-speed').value = state.speed ?? 30;
+    hpCurrent.value = state.hpCurrent ?? 10;
+    hpMax.value = state.hpMax ?? 10;
+    hpTemp.value = state.hpTemp ?? 0;
+
+    if (state.abilities) {
+      ABILITIES.forEach(a => {
+        if (state.abilities[a.key] !== undefined) {
+          document.getElementById(`ab-${a.key}`).value = state.abilities[a.key];
+        }
+      });
+    }
+    refreshAbilityMods();
+    refreshHPBar();
+
+    (state.weapons && state.weapons.length ? state.weapons : [{}]).forEach(w => addWeaponRow(w));
+    (state.feats && state.feats.length ? state.feats : [{}]).forEach(f => addFeat(f));
+  }
+
+  ['char-name','char-class','char-race','char-background','char-alignment','stat-ac','stat-init','stat-speed']
+    .forEach(id => document.getElementById(id).addEventListener('input', queueSave));
+
+  loadState();
+})();
+</script>
+
+</body>
+</html>
