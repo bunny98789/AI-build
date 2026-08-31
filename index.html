@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Launcher</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background-color: #f4f4f9;
+            margin: 0;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .button-container {
+            display: flex;
+            gap: 15px;
+        }
+        button {
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            border-radius: 6px;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        button:active {
+            transform: scale(0.98);
+        }
+        #claudeBtn { background-color: #d97706; color: white; }
+        #claudeBtn:hover { background-color: #b45309; }
+
+        #geminiBtn { background-color: #2563eb; color: white; }
+        #geminiBtn:hover { background-color: #1d4ed8; }
+
+        #chatBtn { background-color: #10b981; color: white; }
+        #chatBtn:hover { background-color: #047857; }
+    </style>
+</head>
+<body>
+
+    <h1>Select a Build to Open</h1>
+
+    <div class="button-container">
+        <button id="claudeBtn">Open Claude Build</button>
+        <button id="geminiBtn">Open Gemini Build</button>
+        <button id="chatBtn">Open Chat Build</button>
+    </div>
+
+    <script>
+        // Get button elements
+        const claudeBtn = document.getElementById('claudeBtn');
+        const geminiBtn = document.getElementById('geminiBtn');
+        const chatBtn = document.getElementById('chatBtn');
+
+        // Add click event listeners
+        claudeBtn.addEventListener('click', () => {
+            window.location.href = 'claudeBuild.html';
+        });
+
+        geminiBtn.addEventListener('click', () => {
+            window.location.href = 'geminiBuild.html';
+        });
+
+        chatBtn.addEventListener('click', () => {
+            window.location.href = 'chatBuild.html';
+        });
+    </script>
+
+</body>
+</html>
