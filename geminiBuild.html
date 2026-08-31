@@ -3,245 +3,298 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Minecraft Blocks & Mobs Wiki</title>
+  <title>Maze Escape</title>
   <style>
-    :root {
-      --bg-dark: #121212;
-      --card-bg: #1e1e1e;
-      --accent-green: #55ff55;
-      --border-color: #333;
-      --text-main: #e0e0e0;
-      --text-muted: #aaaaaa;
-      --gold: #ffaa00;
-      --red: #ff5555;
-    }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background-color: var(--bg-dark);
-      color: var(--text-main);
-      padding: 20px;
-    }
-
-    .container { max-width: 1200px; margin: 0 auto; }
-
-    header {
-      text-align: center;
-      padding: 20px 0;
-      border-bottom: 2px solid var(--border-color);
-      margin-bottom: 20px;
-    }
-    header h1 { color: var(--accent-green); font-size: 2.5rem; margin-bottom: 8px; }
-    header p { color: var(--text-muted); }
-
-    /* Controls & Filter Bar */
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 25px;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--card-bg);
-      padding: 15px;
-      border-radius: 8px;
-      border: 1px solid var(--border-color);
-    }
-    .search-box { flex: 1; min-width: 250px; }
-    .search-box input {
-      width: 100%;
-      padding: 10px 14px;
-      background: #0a0a0a;
-      border: 1px solid var(--border-color);
+      background-color: #0b0b10;
       color: #fff;
-      border-radius: 6px;
-      font-size: 1rem;
-    }
-    .filter-tags { display: flex; gap: 8px; flex-wrap: wrap; }
-    .tag-btn {
-      background: #2a2a2a;
-      border: 1px solid var(--border-color);
-      color: var(--text-muted);
-      padding: 8px 14px;
-      border-radius: 20px;
-      cursor: pointer;
-      font-weight: 600;
-      transition: all 0.2s;
-    }
-    .tag-btn:hover, .tag-btn.active {
-      background: var(--accent-green);
-      color: #000;
-      border-color: var(--accent-green);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
     }
 
-    /* Wiki Cards Grid */
-    .wiki-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 20px;
-    }
-    .wiki-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
+    #game-container {
+      position: relative;
+      width: 800px;
+      height: 600px;
+      background: #16161e;
+      border: 3px solid #3d3b54;
       border-radius: 8px;
-      padding: 16px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.8);
+    }
+
+    canvas { display: block; border-radius: 6px; }
+
+    /* UI Screens */
+    .screen {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(15, 15, 22, 0.92);
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      transition: transform 0.2s;
-    }
-    .wiki-card:hover { transform: translateY(-3px); border-color: var(--accent-green); }
-
-    .card-header {
-      display: flex;
-      justify-content: space-between;
+      justify-content: center;
       align-items: center;
-      margin-bottom: 10px;
+      z-index: 10;
     }
-    .card-title { font-size: 1.25rem; color: #fff; }
-    .card-badge {
-      font-size: 0.75rem;
-      padding: 3px 8px;
-      border-radius: 12px;
-      font-weight: bold;
-      text-transform: uppercase;
-    }
-    .badge-block { background: #2b3a42; color: #70c1b3; }
-    .badge-mob { background: #3d2b42; color: #f25f5c; }
+    .hidden { display: none !important; }
 
-    .card-meta {
-      font-size: 0.85rem;
-      color: var(--gold);
-      margin-bottom: 10px;
+    h1 { font-size: 3rem; color: #4099ff; margin-bottom: 10px; text-shadow: 0 0 10px rgba(64,153,255,0.5); }
+    h2 { font-size: 2.5rem; margin-bottom: 15px; }
+    p { color: #a0a0b0; margin-bottom: 20px; font-size: 1.1rem; }
+
+    .btn {
+      background: #4099ff;
+      color: #fff;
+      border: none;
+      padding: 12px 30px;
+      margin: 8px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
     }
-    .card-desc {
-      font-size: 0.95rem;
-      color: var(--text-muted);
-      line-height: 1.4;
+    .btn:hover { background: #267bdc; transform: translateY(-2px); }
+    .btn-secondary { background: #3d3b54; }
+    .btn-secondary:hover { background: #52506d; }
+
+    /* Settings Controls */
+    .setting-group {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 300px;
       margin-bottom: 15px;
     }
-
-    .card-stats {
-      background: #141414;
-      border-radius: 6px;
-      padding: 8px 12px;
-      font-size: 0.85rem;
+    .setting-group label { font-size: 1.1rem; }
+    .setting-group select {
+      padding: 6px 12px;
+      background: #252533;
+      color: #fff;
+      border: 1px solid #3d3b54;
+      border-radius: 4px;
     }
-    .stat-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
-    .stat-row:last-child { margin-bottom: 0; }
-    .stat-label { color: var(--text-muted); }
-    .stat-val { font-weight: bold; }
   </style>
 </head>
 <body>
 
-<div class="container">
-  <header>
-    <h1>Minecraft Knowledge Wiki</h1>
-    <p>Comprehensive reference guide for key blocks, resources, and mobs</p>
-  </header>
+<div id="game-container">
+  <canvas id="gameCanvas" width="800" height="600"></canvas>
 
-  <div class="controls">
-    <div class="search-box">
-      <input type="text" id="searchInput" placeholder="Search blocks or mobs..." oninput="filterData()">
-    </div>
-    <div class="filter-tags">
-      <button class="tag-btn active" onclick="setCategory('all', this)">All</button>
-      <button class="tag-btn" onclick="setCategory('block', this)">Blocks</button>
-      <button class="tag-btn" onclick="setCategory('mob', this)">Mobs</button>
-      <button class="tag-btn" onclick="setCategory('hostile', this)">Hostile</button>
-      <button class="tag-btn" onclick="setCategory('redstone', this)">Redstone</button>
-    </div>
+  <div id="title-screen" class="screen">
+    <h1>MAZE ESCAPE</h1>
+    <p>Use <strong>WASD</strong> or <strong>Arrow Keys</strong> to reach the green escape exit!</p>
+    <button class="btn" onclick="startGame()">Start Game</button>
+    <button class="btn btn-secondary" onclick="showScreen('settings-screen')">Settings</button>
   </div>
 
-  <div class="wiki-grid" id="wikiGrid"></div>
+  <div id="settings-screen" class="screen hidden">
+    <h2>Settings</h2>
+    <div class="setting-group">
+      <label for="difficulty">Monster Speed:</label>
+      <select id="difficulty">
+        <option value="1.5">Easy</option>
+        <option value="2.2" selected>Normal</option>
+        <option value="3.0">Hard</option>
+      </select>
+    </div>
+    <div class="setting-group">
+      <label for="theme">Player Speed:</label>
+      <select id="playerSpeed">
+        <option value="3">Slow</option>
+        <option value="4" selected>Normal</option>
+        <option value="5">Fast</option>
+      </select>
+    </div>
+    <button class="btn" onclick="showScreen('title-screen')">Back to Main Menu</button>
+  </div>
+
+  <div id="gameover-screen" class="screen hidden">
+    <h2 style="color: #ff4d4d;">YOU CAUGHT!</h2>
+    <p>The red monster trapped you in the maze.</p>
+    <button class="btn" onclick="startGame()">Try Again</button>
+    <button class="btn btn-secondary" onclick="showScreen('title-screen')">Main Menu</button>
+  </div>
+
+  <div id="win-screen" class="screen hidden">
+    <h2 style="color: #4dff88;">YOU ESCAPED!</h2>
+    <p>You safely made it to the exit hole!</p>
+    <button class="btn" onclick="startGame()">Play Again</button>
+    <button class="btn btn-secondary" onclick="showScreen('title-screen')">Main Menu</button>
+  </div>
 </div>
 
 <script>
-  const wikiData = [
-    // BLOCKS
-    { name: "Diamond Ore", type: "block", cat: ["block", "building"], meta: "Tool Required: Iron Pickaxe+", desc: "Rare underground ore found below Y=16 (most common around Y=-58). Drops Diamond, essential for high-tier gear and enchanting tables.", stats: { Hardness: "3.0", Renewable: "No", Stack: "64" } },
-    { name: "Redstone Dust", type: "block", cat: ["block", "redstone"], meta: "Component: Wiring", desc: "Placed on surfaces to transmit power signals. Used to automate doors, pistons, farms, and complex mechanisms.", stats: { Hardness: "0.0", Renewable: "Yes (Witches)", Stack: "64" } },
-    { name: "Obsidian", type: "block", cat: ["block", "building"], meta: "Tool Required: Diamond Pickaxe+", desc: "Blast-resistant block created when water touches lava source blocks. Required to build Nether Portals and Enchanting Tables.", stats: { Hardness: "50", BlastResist: "1,200", Stack: "64" } },
-    { name: "Observer", type: "block", cat: ["block", "redstone"], meta: "Component: Detector", desc: "Redstone component that detects block state updates directly in front of it and emits a short redstone pulse from the back.", stats: { Hardness: "3.5", Renewable: "Yes", Stack: "64" } },
-    { name: "TNT", type: "block", cat: ["block", "redstone"], meta: "Component: Explosive", desc: "Explosive block primed by redstone, fire, or explosions. Used for mining, demolition, and weaponry.", stats: { Hardness: "0.0", Renewable: "Yes", Stack: "64" } },
-    { name: "Beacon", type: "block", cat: ["block", "building"], meta: "Utility: Buffs", desc: "Constructed atop a pyramid of iron, gold, diamond, emerald, or netherite blocks to project a beam that grants status effects to nearby players.", stats: { Hardness: "3.0", LightLevel: "15", Stack: "64" } },
-    { name: "Ancient Debris", type: "block", cat: ["block", "building"], meta: "Tool Required: Diamond Pickaxe+", desc: "Extremely rare Nether ore found mostly at Y=15. Smelted into Netherite Scraps to craft Netherite Ingot.", stats: { Hardness: "30", BlastResist: "1,200", Stack: "64" } },
-    { name: "Crafting Table", type: "block", cat: ["block", "building"], meta: "Utility: Crafting", desc: "Fundamental utility block providing a 3x3 crafting grid necessary for crafting the majority of tools, gear, and items.", stats: { Hardness: "2.5", Renewable: "Yes", Stack: "64" } },
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
 
-    // MOBS
-    { name: "Creeper", type: "mob", cat: ["mob", "hostile"], meta: "Type: Hostile", desc: "Silent hostile mob that approaches players stealthily and explodes, destroying terrain and dealing massive area damage.", stats: { Health: "20 (10x ♥)", Behavior: "Hostile", Drop: "Gunpowder" } },
-    { name: "Ender Dragon", type: "mob", cat: ["mob", "hostile"], meta: "Type: Boss", desc: "The primary boss mob found in The End dimension. Healed by End Crystals atop obsidian pillars; defeating it opens the End City portal.", stats: { Health: "200 (100x ♥)", Behavior: "Hostile", Drop: "Dragon Egg, EXP" } },
-    { name: "Zombie", type: "mob", cat: ["mob", "hostile"], meta: "Type: Undead Hostile", desc: "Common melee hostile mob that spawns in low light levels. Attacks players and villagers; burns in direct sunlight.", stats: { Health: "20 (10x ♥)", Behavior: "Hostile", Drop: "Rotten Flesh" } },
-    { name: "Skeleton", type: "mob", cat: ["mob", "hostile"], meta: "Type: Undead Ranged", desc: "Ranged attacker equipped with a bow. Shoots arrows at players and iron golems from distance; burns in direct sunlight.", stats: { Health: "20 (10x ♥)", Behavior: "Hostile", Drop: "Bones, Arrows" } },
-    { name: "Villager", type: "mob", cat: ["mob", "passive"], meta: "Type: Passive", desc: "Passive NPC residing in villages. Players can trade items and emeralds with them based on their assigned workstation profession.", stats: { Health: "20 (10x ♥)", Behavior: "Passive", Drop: "None" } },
-    { name: "Iron Golem", type: "mob", cat: ["mob", "passive"], meta: "Type: Utility / Neutral", desc: "Strong defender constructed from iron blocks or spawned by villagers. Protects villagers and attacks hostile mobs aggressively.", stats: { Health: "100 (50x ♥)", Behavior: "Neutral", Drop: "Iron Ingots" } },
-    { name: "Enderman", type: "mob", cat: ["mob", "hostile"], meta: "Type: Neutral / Teleporting", desc: "Tall mob capable of picking up blocks and teleporting. Becomes extremely aggressive when directly looked at or attacked.", stats: { Health: "40 (20x ♥)", Behavior: "Neutral", Drop: "Ender Pearl" } },
-    { name: "Warden", type: "mob", cat: ["mob", "hostile"], meta: "Type: Blind Hostile", desc: "Extremely powerful mob spawned by Sculk Shriekers in the Deep Dark. Blind, but hunts via vibrations, smell, and a sonic boom attack.", stats: { Health: "500 (250x ♥)", Behavior: "Hostile", Drop: "Sculk Catalyst" } }
+  // Game Parameters & Objects
+  let gameRunning = false;
+  let animationId;
+
+  let player = { x: 40, y: 40, size: 20, speed: 4 };
+  let monster = { x: 740, y: 540, size: 22, speed: 2.2 };
+  let exit = { x: 750, y: 270, w: 30, h: 60 }; // Hole in the wall
+
+  let keys = {};
+
+  // Grey Walls (Maze Setup)
+  const walls = [
+    // Outer Border (with exit hole on right)
+    {x: 0, y: 0, w: 800, h: 15},
+    {x: 0, y: 585, w: 800, h: 15},
+    {x: 0, y: 0, w: 15, h: 600},
+    {x: 785, y: 0, w: 15, h: 270},
+    {x: 785, y: 330, w: 15, h: 270},
+
+    // Internal Maze Barriers (Grey Shapes)
+    {x: 80, y: 15, w: 20, h: 220},
+    {x: 180, y: 100, w: 200, h: 20},
+    {x: 180, y: 100, w: 20, h: 250},
+    {x: 80, y: 320, w: 120, h: 20},
+    {x: 150, y: 420, w: 20, h: 170},
+    {x: 270, y: 200, w: 20, h: 280},
+    {x: 270, y: 480, w: 180, h: 20},
+    {x: 450, y: 100, w: 20, h: 300},
+    {x: 350, y: 15, w: 20, h: 180},
+    {x: 540, y: 200, w: 150, h: 20},
+    {x: 540, y: 200, w: 20, h: 250},
+    {x: 630, y: 300, w: 20, h: 280},
+    {x: 630, y: 80, w: 170, h: 20}
   ];
 
-  let currentCategory = 'all';
+  window.addEventListener('keydown', e => keys[e.key] = true);
+  window.addEventListener('keyup', e => keys[e.key] = false);
 
-  function renderCards(data) {
-    const grid = document.getElementById('wikiGrid');
-    grid.innerHTML = '';
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+    if (id) document.getElementById(id).classList.remove('hidden');
+  }
 
-    if (data.length === 0) {
-      grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 40px;">No matching blocks or mobs found.</p>';
-      return;
+  function startGame() {
+    showScreen(null); // Hide all UI screens
+    
+    // Config settings
+    monster.speed = parseFloat(document.getElementById('difficulty').value);
+    player.speed = parseFloat(document.getElementById('playerSpeed').value);
+
+    // Reset positions
+    player.x = 40; player.y = 40;
+    monster.x = 730; monster.y = 530;
+
+    gameRunning = true;
+    cancelAnimationFrame(animationId);
+    gameLoop();
+  }
+
+  function checkWallCollision(rect, newX, newY) {
+    for (let wall of walls) {
+      if (
+        newX < wall.x + wall.w &&
+        newX + rect.size > wall.x &&
+        newY < wall.y + wall.h &&
+        newY + rect.size > wall.y
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function update() {
+    // Player Movement & Collision
+    let nextX = player.x;
+    let nextY = player.y;
+
+    if (keys['ArrowUp'] || keys['w'] || keys['W']) nextY -= player.speed;
+    if (keys['ArrowDown'] || keys['s'] || keys['S']) nextY += player.speed;
+    if (keys['ArrowLeft'] || keys['a'] || keys['A']) nextX -= player.speed;
+    if (keys['ArrowRight'] || keys['d'] || keys['D']) nextX += player.speed;
+
+    if (!checkWallCollision(player, nextX, player.y)) player.x = nextX;
+    if (!checkWallCollision(player, player.x, nextY)) player.y = nextY;
+
+    // Monster AI (Simple Pathing towards player)
+    let dx = player.x - monster.x;
+    let dy = player.y - monster.y;
+    let dist = Math.hypot(dx, dy);
+
+    if (dist > 0) {
+      let mx = monster.x + (dx / dist) * monster.speed;
+      let my = monster.y + (dy / dist) * monster.speed;
+
+      // Axis-independent monster movement to handle maze sliding
+      if (!checkWallCollision(monster, mx, monster.y)) monster.x = mx;
+      if (!checkWallCollision(monster, monster.x, my)) monster.y = my;
     }
 
-    data.forEach(item => {
-      const card = document.createElement('div');
-      card.className = 'wiki-card';
+    // Win condition (Reach escape hole)
+    if (player.x + player.size > exit.x && player.y > exit.y && player.y + player.size < exit.y + exit.h) {
+      gameRunning = false;
+      showScreen('win-screen');
+    }
 
-      let statsHtml = '';
-      for (const [key, val] of Object.entries(item.stats)) {
-        statsHtml += `<div class="stat-row"><span class="stat-label">${key}:</span><span class="stat-val">${val}</span></div>`;
-      }
-
-      const badgeClass = item.type === 'block' ? 'badge-block' : 'badge-mob';
-
-      card.innerHTML = `
-        <div>
-          <div class="card-header">
-            <span class="card-title">${item.name}</span>
-            <span class="card-badge ${badgeClass}">${item.type}</span>
-          </div>
-          <div class="card-meta">${item.meta}</div>
-          <p class="card-desc">${item.desc}</p>
-        </div>
-        <div class="card-stats">
-          ${statsHtml}
-        </div>
-      `;
-      grid.appendChild(card);
-    });
+    // Lose condition (Monster touches Player)
+    if (dist < player.size / 2 + monster.size / 2) {
+      gameRunning = false;
+      showScreen('gameover-screen');
+    }
   }
 
-  function filterData() {
-    const query = document.getElementById('searchInput').value.toLowerCase();
-    
-    const filtered = wikiData.filter(item => {
-      const matchesSearch = item.name.toLowerCase().includes(query) || 
-                            item.desc.toLowerCase().includes(query);
-      const matchesCat = currentCategory === 'all' || item.cat.includes(currentCategory);
-      return matchesSearch && matchesCat;
-    });
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    renderCards(filtered);
+    // Draw Walls
+    ctx.fillStyle = '#555566';
+    walls.forEach(w => ctx.fillRect(w.x, w.y, w.w, w.h));
+
+    // Draw Exit (Hole in wall)
+    ctx.fillStyle = '#4dff88';
+    ctx.fillRect(exit.x, exit.y, exit.w, exit.h);
+
+    // Draw Player (Blue Square)
+    ctx.fillStyle = '#4099ff';
+    ctx.fillRect(player.x, player.y, player.size, player.size);
+
+    // Draw Monster (Red Square)
+    ctx.fillStyle = '#ff4d4d';
+    ctx.fillRect(monster.x, monster.y, monster.size, monster.size);
+
+    // SPECIAL FEATURE: Proximity Red Pulse Overlay
+    let dist = Math.hypot(player.x - monster.x, player.y - monster.y);
+    if (dist < 250) {
+      let alpha = (1 - dist / 250) * 0.35;
+      ctx.fillStyle = `rgba(255, 0, 0, ${alpha})`;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    // SPECIAL FEATURE: Mini-map HUD (Top-right)
+    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+    ctx.fillRect(670, 15, 115, 85);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(670, 15, 115, 85);
+
+    // Player Mini-map Dot
+    ctx.fillStyle = '#4099ff';
+    ctx.fillRect(670 + (player.x / 800) * 115, 15 + (player.y / 600) * 85, 4, 4);
+
+    // Monster Mini-map Dot
+    ctx.fillStyle = '#ff4d4d';
+    ctx.fillRect(670 + (monster.x / 800) * 115, 15 + (monster.y / 600) * 85, 4, 4);
   }
 
-  function setCategory(cat, btn) {
-    currentCategory = cat;
-    document.querySelectorAll('.tag-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    filterData();
+  function gameLoop() {
+    if (!gameRunning) return;
+    update();
+    draw();
+    animationId = requestAnimationFrame(gameLoop);
   }
-
-  // Initial render
-  renderCards(wikiData);
 </script>
 </body>
 </html>
