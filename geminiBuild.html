@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>D&D 5e Character Sheet & Dice Roller</title>
+  <style>
+    :root {
+      --bg-color: #0f0d13;
+      --card-bg: #1a1622;
+      --accent: #c99c42;
+      --accent-hover: #e5b34c;
+      --text: #e2d9cc;
+      --text-muted: #a39888;
+      --border: #382e44;
+      --danger: #a83232;
+      --success: #32a852;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cinzel', 'Georgia', serif;
+      background-color: var(--bg-color);
+      color: var(--text);
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    }
+
+    h1, h2, h3 { color: var(--accent); margin-bottom: 12px; }
+    
+    /* Header Info */
+    .header-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+    }
+    input, textarea, select {
+      width: 100%;
+      background: #0d0b12;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    input:focus, textarea:focus { border-color: var(--accent); outline: none; }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      text-align: center;
+    }
+    .stat-box {
+      background: #0d0b12;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px;
+    }
+    .stat-box input {
+      text-align: center;
+      font-size: 18px;
+      font-weight: bold;
+      color: var(--accent);
+    }
+
+    /* Combat Row */
+    .combat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    /* HP Bar */
+    .hp-controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .btn {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 8px 12px;
+      font-weight: bold;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn-danger { background: var(--danger); color: #fff; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td { border: 1px solid var(--border); padding: 8px; text-align: left; }
+    th { background: #0d0b12; color: var(--accent); }
+
+    /* Special Feature: Spells & Resources */
+    .resource-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+    }
+    .spell-slot-group {
+      background: #0d0b12;
+      padding: 10px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .slots-checkboxes {
+      display: flex;
+      gap: 5px;
+      margin-top: 5px;
+    }
+    .slots-checkboxes input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+      accent-color: var(--accent);
+    }
+
+    /* Dice Roller */
+    .dice-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .dice-btn {
+      background: #0d0b12;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 10px;
+      font-weight: bold;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .dice-btn:hover { background: var(--accent); color: #000; }
+    .log-box {
+      height: 180px;
+      background: #0d0b12;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 8px;
+      overflow-y: auto;
+      font-family: monospace;
+      font-size: 13px;
+    }
+    .log-entry { margin-bottom: 4px; border-bottom: 1px solid #1a1622; padding-bottom: 2px; }
+    .log-entry .total { color: var(--accent); font-weight: bold; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div>
+    <div class="card">
+      <div class="header-grid">
+        <div><label>Character Name</label><input type="text" id="name" value="Valerius"></div>
+        <div><label>Class & Level</label><input type="text" id="class" value="Paladin 5"></div>
+        <div><label>Background</label><input type="text" id="bg" value="Soldier"></div>
+        <div><label>Race</label><input type="text" id="race" value="Human"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Attributes</h3>
+      <div class="stats-grid">
+        <div class="stat-box"><label>STR</label><input type="number" value="16"></div>
+        <div class="stat-box"><label>DEX</label><input type="number" value="10"></div>
+        <div class="stat-box"><label>CON</label><input type="number" value="14"></div>
+        <div class="stat-box"><label>INT</label><input type="number" value="8"></div>
+        <div class="stat-box"><label>WIS</label><input type="number" value="12"></div>
+        <div class="stat-box"><label>CHA</label><input type="number" value="16"></div>
+      </div>
+
+      <div class="combat-row">
+        <div><label>Armor Class (AC)</label><input type="number" value="18"></div>
+        <div><label>Initiative</label><input type="number" value="+0"></div>
+        <div><label>Speed</label><input type="text" value="30 ft"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Hit Points</h3>
+      <div style="display: flex; gap: 15px; align-items: center;">
+        <div><label>Current HP</label><input type="number" id="curHp" value="44" style="font-size: 20px;"></div>
+        <div><label>Max HP</label><input type="number" id="maxHp" value="44" style="font-size: 20px;"></div>
+        <div><label>Temp HP</label><input type="number" id="tempHp" value="0" style="font-size: 20px;"></div>
+      </div>
+      <div class="hp-controls">
+        <input type="number" id="hpChange" placeholder="Amount" style="width: 100px;">
+        <button class="btn" onclick="adjustHP(1)">Heal</button>
+        <button class="btn btn-danger" onclick="adjustHP(-1)">Damage</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Weapons & Attacks</h3>
+      <table id="weaponTable">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Atk Bonus</th>
+            <th>Damage/Type</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><input type="text" value="Longsword"></td>
+            <td><input type="text" value="+6"></td>
+            <td><input type="text" value="1d8+3 Slashing"></td>
+            <td><button class="btn" onclick="rollWeapon('Longsword', 6, 8, 3)">Attack</button></td>
+          </tr>
+        </tbody>
+      </table>
+      <button class="btn" onclick="addWeaponRow()" style="margin-top: 8px;">+ Add Weapon</button>
+    </div>
+
+    <div class="card">
+      <h3>Special Feature: Spell Slots & Class Resources</h3>
+      <div class="resource-grid">
+        <div class="spell-slot-group">
+          <label>1st Level Slots (4)</label>
+          <div class="slots-checkboxes">
+            <input type="checkbox" checked><input type="checkbox" checked><input type="checkbox" checked><input type="checkbox">
+          </div>
+        </div>
+        <div class="spell-slot-group">
+          <label>2nd Level Slots (2)</label>
+          <div class="slots-checkboxes">
+            <input type="checkbox" checked><input type="checkbox">
+          </div>
+        </div>
+        <div class="spell-slot-group">
+          <label>Lay on Hands Pool</label>
+          <input type="number" value="25" style="margin-top: 5px;">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Feats & Features</h3>
+      <textarea rows="4" placeholder="Enter feats, traits, and racial abilities...">- Sentinel: Reaction attack when enemy hits ally.
+- Divine Smite: Extra radiant damage on melee attack.
+- Fighting Style: Defense (+1 AC).</textarea>
+    </div>
+  </div>
+
+  <div>
+    <div class="card" style="position: sticky; top: 20px;">
+      <h3>Dice Roller</h3>
+      <div class="dice-grid">
+        <button class="dice-btn" onclick="rollDice(4)">d4</button>
+        <button class="dice-btn" onclick="rollDice(6)">d6</button>
+        <button class="dice-btn" onclick="rollDice(8)">d8</button>
+        <button class="dice-btn" onclick="rollDice(10)">d10</button>
+        <button class="dice-btn" onclick="rollDice(12)">d12</button>
+        <button class="dice-btn" onclick="rollDice(20)">d20</button>
+        <button class="dice-btn" onclick="rollDice(100)">d100</button>
+      </div>
+
+      <div style="margin-top: 15px; display: flex; gap: 8px;">
+        <input type="number" id="diceCount" value="1" min="1" style="width: 60px;" placeholder="Qty">
+        <input type="number" id="diceMod" value="0" style="width: 60px;" placeholder="Mod">
+        <button class="btn" style="flex: 1;" onclick="rollCustom()">Roll Custom</button>
+      </div>
+
+      <h3 style="margin-top: 20px;">Roll History</h3>
+      <div class="log-box" id="rollLog"></div>
+      <button class="btn btn-danger" onclick="clearLog()" style="margin-top: 8px; width: 100%;">Clear Log</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function adjustHP(direction) {
+    const hpInput = document.getElementById('curHp');
+    const changeInput = document.getElementById('hpChange');
+    let current = parseInt(hpInput.value) || 0;
+    let amount = parseInt(changeInput.value) || 0;
+
+    current += (amount * direction);
+    hpInput.value = Math.max(0, current);
+    changeInput.value = '';
+  }
+
+  function addWeaponRow() {
+    const table = document.getElementById('weaponTable').getElementsByTagName('tbody')[0];
+    const newRow = table.insertRow();
+    newRow.innerHTML = `
+      <td><input type="text" placeholder="Weapon Name"></td>
+      <td><input type="text" placeholder="+0"></td>
+      <td><input type="text" placeholder="1d6"></td>
+      <td><button class="btn" onclick="alert('Configure weapon details in fields to roll')">Attack</button></td>
+    `;
+  }
+
+  function logResult(title, details, total) {
+    const log = document.getElementById('rollLog');
+    const entry = document.createElement('div');
+    entry.className = 'log-entry';
+    entry.innerHTML = `<strong>${title}</strong>: ${details} = <span class="total">${total}</span>`;
+    log.prepend(entry);
+  }
+
+  function rollDice(sides) {
+    const roll = Math.floor(Math.random() * sides) + 1;
+    logResult(`d${sides}`, `[${roll}]`, roll);
+  }
+
+  function rollCustom() {
+    const count = parseInt(document.getElementById('diceCount').value) || 1;
+    const mod = parseInt(document.getElementById('diceMod').value) || 0;
+    let rolls = [];
+    let sum = 0;
+
+    for (let i = 0; i < count; i++) {
+      let r = Math.floor(Math.random() * 6) + 1; // Default d6 for custom if unspecified
+      rolls.push(r);
+      sum += r;
+    }
+
+    let total = sum + mod;
+    let modStr = mod >= 0 ? `+${mod}` : `${mod}`;
+    logResult(`${count}d6${modStr}`, `(${rolls.join('+')}) ${modStr}`, total);
+  }
+
+  function rollWeapon(name, mod, die, dmgMod) {
+    // Attack Roll
+    const atkRoll = Math.floor(Math.random() * 20) + 1;
+    const atkTotal = atkRoll + mod;
+    logResult(`${name} (To Hit)`, `[${atkRoll}] + ${mod}`, atkTotal);
+
+    // Damage Roll
+    const dmgRoll = Math.floor(Math.random() * die) + 1;
+    const dmgTotal = dmgRoll + dmgMod;
+    logResult(`${name} (Damage)`, `[${dmgRoll}] + ${dmgMod}`, dmgTotal);
+  }
+</script>
+</body>
+</html>
