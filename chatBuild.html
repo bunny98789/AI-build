@@ -1,1444 +1,1710 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chronicle of the Adventurer</title>
+<title>BlockAtlas — Minecraft Field Guide</title>
 
 <style>
-    * {
-        box-sizing: border-box;
-    }
-
-    :root {
-        --bg: #0d0f13;
-        --panel: #171a20;
-        --panel2: #1d2129;
-        --border: #353b47;
-        --gold: #d6a84f;
-        --gold-light: #f0c86c;
-        --red: #d9534f;
-        --green: #62c174;
-        --blue: #5c9ee8;
-        --text: #eee8dc;
-        --muted: #969ba5;
-        --input: #101217;
-        --shadow: 0 12px 35px rgba(0,0,0,.28);
-    }
-
-    body {
-        margin: 0;
-        min-height: 100vh;
-        background:
-            radial-gradient(circle at top, rgba(214,168,79,.08), transparent 30%),
-            var(--bg);
-        color: var(--text);
-        font-family: Georgia, "Times New Roman", serif;
-    }
-
-    button,
-    input,
-    textarea,
-    select {
-        font: inherit;
-    }
-
-    button {
-        cursor: pointer;
-    }
-
-    .app {
-        max-width: 1450px;
-        margin: auto;
-        padding: 24px;
-    }
-
-    /* HEADER */
-
-    header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 20px;
-        padding: 22px 26px;
-        margin-bottom: 20px;
-        background: linear-gradient(135deg, #1b1e25, #111318);
-        border: 1px solid var(--border);
-        border-top: 3px solid var(--gold);
-        box-shadow: var(--shadow);
-    }
-
-    .brand h1 {
-        margin: 0;
-        color: var(--gold-light);
-        font-size: clamp(25px, 4vw, 38px);
-        letter-spacing: 1px;
-    }
-
-    .brand p {
-        margin: 5px 0 0;
-        color: var(--muted);
-        font-size: 14px;
-        font-style: italic;
-    }
-
-    .header-actions {
-        display: flex;
-        gap: 8px;
-        flex-wrap: wrap;
-        justify-content: flex-end;
-    }
-
-    /* BUTTONS */
-
-    .btn {
-        border: 1px solid var(--border);
-        background: #22262e;
-        color: var(--text);
-        padding: 9px 13px;
-        border-radius: 5px;
-        transition: .15s;
-    }
-
-    .btn:hover {
-        border-color: var(--gold);
-        transform: translateY(-1px);
-    }
-
-    .btn.primary {
-        background: #5d451e;
-        border-color: var(--gold);
-        color: #ffe3a0;
-    }
-
-    .btn.danger {
-        background: #422021;
-        border-color: #9e4644;
-    }
-
-    .btn.green {
-        background: #1e3927;
-        border-color: #4b925b;
-    }
-
-    /* CHARACTER TOP */
-
-    .character-banner {
-        display: grid;
-        grid-template-columns: 1.5fr repeat(5, 1fr);
-        gap: 10px;
-        margin-bottom: 20px;
-    }
-
-    .field {
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-    }
-
-    label {
-        color: var(--muted);
-        font-size: 11px;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-    }
-
-    input,
-    textarea,
-    select {
-        width: 100%;
-        color: var(--text);
-        background: var(--input);
-        border: 1px solid var(--border);
-        border-radius: 4px;
-        padding: 10px;
-        outline: none;
-    }
-
-    input:focus,
-    textarea:focus,
-    select:focus {
-        border-color: var(--gold);
-        box-shadow: 0 0 0 2px rgba(214,168,79,.08);
-    }
-
-    /* GRID */
-
-    .main-grid {
-        display: grid;
-        grid-template-columns: 1.15fr .85fr;
-        gap: 20px;
-    }
-
-    .left,
-    .right {
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
-    }
-
-    .card {
-        background: linear-gradient(145deg, var(--panel), #13161b);
-        border: 1px solid var(--border);
-        box-shadow: var(--shadow);
-        padding: 18px;
-        border-radius: 7px;
-    }
-
-    .card h2 {
-        margin: 0 0 15px;
-        font-size: 18px;
-        color: var(--gold-light);
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .card h2 span {
-        font-size: 11px;
-        color: var(--muted);
-        font-weight: normal;
-    }
-
-    /* STATS */
-
-    .stat-grid {
-        display: grid;
-        grid-template-columns: repeat(6, 1fr);
-        gap: 9px;
-    }
-
-    .stat {
-        text-align: center;
-        background: var(--panel2);
-        border: 1px solid var(--border);
-        padding: 11px 5px;
-        border-radius: 5px;
-    }
-
-    .stat input {
-        text-align: center;
-        font-size: 22px;
-        font-weight: bold;
-        padding: 6px 2px;
-    }
-
-    .stat-name {
-        font-size: 10px;
-        color: var(--muted);
-        letter-spacing: .7px;
-    }
-
-    /* HP */
-
-    .hp-area {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 12px;
-    }
-
-    .hp-box {
-        background: var(--panel2);
-        border: 1px solid var(--border);
-        border-radius: 5px;
-        padding: 13px;
-    }
-
-    .hp-number {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-    .hp-number input {
-        font-size: 28px;
-        font-weight: bold;
-        text-align: center;
-    }
-
-    .hp-controls {
-        display: flex;
-        gap: 6px;
-        margin-top: 9px;
-    }
-
-    .hp-controls input {
-        width: 75px;
-    }
-
-    .hp-bar {
-        margin-top: 12px;
-        height: 12px;
-        background: #080a0d;
-        border-radius: 20px;
-        overflow: hidden;
-        border: 1px solid #30343c;
-    }
-
-    .hp-fill {
-        height: 100%;
-        width: 100%;
-        background: var(--green);
-        transition: .3s;
-    }
-
-    .hp-status {
-        margin-top: 7px;
-        text-align: center;
-        font-size: 12px;
-        color: var(--muted);
-    }
-
-    /* QUICK STATS */
-
-    .quick-stats {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 9px;
-    }
-
-    .quick-stat {
-        background: var(--panel2);
-        border: 1px solid var(--border);
-        text-align: center;
-        padding: 12px 5px;
-        border-radius: 5px;
-    }
-
-    .quick-stat input {
-        text-align: center;
-        font-size: 21px;
-        font-weight: bold;
-    }
-
-    .quick-stat strong {
-        display: block;
-        color: var(--gold-light);
-        font-size: 10px;
-        margin-bottom: 4px;
-        letter-spacing: .7px;
-    }
-
-    /* TABLES */
-
-    .table-wrap {
-        overflow-x: auto;
-    }
-
-    table {
-        width: 100%;
-        border-collapse: collapse;
-        min-width: 570px;
-    }
-
-    th {
-        text-align: left;
-        color: var(--muted);
-        font-size: 10px;
-        text-transform: uppercase;
-        letter-spacing: .7px;
-        padding: 8px;
-        border-bottom: 1px solid var(--border);
-    }
-
-    td {
-        padding: 6px;
-        border-bottom: 1px solid #282c34;
-    }
-
-    td input {
-        padding: 8px;
-    }
-
-    .remove-btn {
-        border: 0;
-        background: transparent;
-        color: #c86c68;
-        font-size: 18px;
-    }
-
-    /* FEATS / NOTES */
-
-    .list {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-    }
-
-    .list-row {
-        display: flex;
-        gap: 7px;
-    }
-
-    .list-row button {
-        width: 40px;
-    }
-
-    textarea {
-        min-height: 140px;
-        resize: vertical;
-    }
-
-    /* DICE */
-
-    .dice-display {
-        text-align: center;
-        background:
-            radial-gradient(circle, rgba(214,168,79,.14), transparent 60%),
-            #101217;
-        border: 1px solid var(--border);
-        padding: 18px;
-        border-radius: 6px;
-        margin-bottom: 12px;
-    }
-
-    #diceResult {
-        font-size: 46px;
-        color: var(--gold-light);
-        font-weight: bold;
-        min-height: 55px;
-    }
-
-    #diceDetail {
-        color: var(--muted);
-        font-size: 13px;
-    }
-
-    .dice-buttons {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 7px;
-    }
-
-    .die {
-        padding: 11px 5px;
-        border: 1px solid var(--border);
-        background: var(--panel2);
-        color: var(--text);
-        border-radius: 5px;
-    }
-
-    .die:hover {
-        border-color: var(--gold);
-    }
-
-    .dice-custom {
-        display: flex;
-        gap: 7px;
-        margin-top: 9px;
-    }
-
-    .dice-custom input {
-        width: 100px;
-    }
-
-    .history {
-        max-height: 180px;
-        overflow-y: auto;
-        margin-top: 12px;
-        border-top: 1px solid var(--border);
-    }
-
-    .history-item {
-        padding: 8px 4px;
-        border-bottom: 1px solid #282c34;
-        color: var(--muted);
-        font-size: 12px;
-    }
-
-    .crit {
-        color: var(--green);
-    }
-
-    .fail {
-        color: var(--red);
-    }
-
-    /* CAMPFIRE */
-
-    .campfire {
-        position: relative;
-        overflow: hidden;
-        border-color: #765a2c;
-        background:
-            radial-gradient(circle at 50% 120%, rgba(227,136,52,.18), transparent 45%),
-            linear-gradient(145deg, #201b16, #151414);
-    }
-
-    .campfire-icon {
-        font-size: 43px;
-        text-align: center;
-        animation: flicker 1.5s infinite alternate;
-    }
-
-    @keyframes flicker {
-        from { transform: scale(1) rotate(-2deg); }
-        to { transform: scale(1.08) rotate(2deg); }
-    }
-
-    .rest-text {
-        text-align: center;
-        color: var(--muted);
-        font-size: 13px;
-        margin: 5px 0 13px;
-    }
-
-    /* LOG */
-
-    .log {
-        max-height: 230px;
-        overflow-y: auto;
-    }
-
-    .log-entry {
-        padding: 9px;
-        border-left: 2px solid var(--gold);
-        margin-bottom: 8px;
-        background: rgba(255,255,255,.02);
-    }
-
-    .log-time {
-        color: var(--gold);
-        font-size: 10px;
-    }
-
-    .log-message {
-        margin-top: 3px;
-        font-size: 13px;
-    }
-
-    .empty {
-        color: var(--muted);
-        font-style: italic;
-        text-align: center;
-        padding: 15px;
-    }
-
-    footer {
-        text-align: center;
-        color: #686d76;
-        font-size: 11px;
-        padding: 25px 0 5px;
-    }
-
-    /* RESPONSIVE */
-
-    @media (max-width: 1050px) {
-        .character-banner {
-            grid-template-columns: repeat(3, 1fr);
-        }
-
-        .character-banner .field:first-child {
-            grid-column: span 3;
-        }
-
-        .main-grid {
-            grid-template-columns: 1fr;
-        }
-    }
-
-    @media (max-width: 650px) {
-        .app {
-            padding: 10px;
-        }
-
-        header {
-            flex-direction: column;
-            align-items: flex-start;
-        }
-
-        .header-actions {
-            justify-content: flex-start;
-        }
-
-        .character-banner {
-            grid-template-columns: 1fr 1fr;
-        }
-
-        .character-banner .field:first-child {
-            grid-column: span 2;
-        }
-
-        .stat-grid {
-            grid-template-columns: repeat(3, 1fr);
-        }
-
-        .hp-area {
-            grid-template-columns: 1fr;
-        }
-
-        .quick-stats {
-            grid-template-columns: repeat(2, 1fr);
-        }
-    }
+:root{
+    --bg:#101310;
+    --panel:#171b17;
+    --panel2:#1d231d;
+    --panel3:#242c24;
+    --border:#394339;
+    --green:#62c554;
+    --green2:#8be47b;
+    --darkgreen:#284f27;
+    --gold:#d9b65b;
+    --text:#edf1e9;
+    --muted:#9da79b;
+    --danger:#d96868;
+    --blue:#6fa9e8;
+    --shadow:0 12px 35px rgba(0,0,0,.3);
+}
+
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    min-height:100vh;
+    background:
+        radial-gradient(circle at 50% -10%,rgba(98,197,84,.12),transparent 35%),
+        var(--bg);
+    color:var(--text);
+    font-family:Inter,Segoe UI,Arial,sans-serif;
+}
+
+button,input,select{font:inherit}
+
+button{cursor:pointer}
+
+.app{
+    max-width:1450px;
+    margin:auto;
+    padding:22px;
+}
+
+/* HEADER */
+
+header{
+    position:relative;
+    overflow:hidden;
+    padding:28px;
+    border:1px solid var(--border);
+    border-bottom:3px solid var(--green);
+    background:
+        linear-gradient(135deg,rgba(98,197,84,.08),transparent 45%),
+        var(--panel);
+    box-shadow:var(--shadow);
+    border-radius:10px;
+    margin-bottom:18px;
+}
+
+header:after{
+    content:"";
+    position:absolute;
+    width:180px;
+    height:180px;
+    right:-60px;
+    top:-80px;
+    border-radius:50%;
+    background:rgba(98,197,84,.07);
+}
+
+.logo{
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+.logo-icon{
+    width:58px;
+    height:58px;
+    display:grid;
+    place-items:center;
+    background:#4f9d43;
+    border:4px solid #30652c;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.1);
+    font-size:30px;
+}
+
+h1{
+    margin:0;
+    font-size:34px;
+    letter-spacing:-1px;
+}
+
+.subtitle{
+    margin:5px 0 0;
+    color:var(--muted);
+    font-size:14px;
+}
+
+/* TOOLBAR */
+
+.toolbar{
+    display:grid;
+    grid-template-columns:1fr auto auto auto;
+    gap:9px;
+    margin-bottom:15px;
+}
+
+.search{
+    position:relative;
+}
+
+.search input{
+    width:100%;
+    padding:13px 15px 13px 43px;
+    background:var(--panel);
+    border:1px solid var(--border);
+    color:var(--text);
+    border-radius:7px;
+    outline:none;
+}
+
+.search input:focus{
+    border-color:var(--green);
+}
+
+.search-icon{
+    position:absolute;
+    left:15px;
+    top:10px;
+    font-size:20px;
+    color:var(--muted);
+}
+
+.control{
+    padding:11px 13px;
+    background:var(--panel);
+    color:var(--text);
+    border:1px solid var(--border);
+    border-radius:7px;
+}
+
+.control:hover{
+    border-color:var(--green);
+}
+
+.btn{
+    padding:11px 15px;
+    border:1px solid var(--border);
+    background:var(--panel2);
+    color:var(--text);
+    border-radius:7px;
+}
+
+.btn:hover{
+    border-color:var(--green);
+    transform:translateY(-1px);
+}
+
+.btn.green{
+    background:#244b22;
+    border-color:#4d9345;
+}
+
+/* DASHBOARD */
+
+.dashboard{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr 1fr;
+    gap:10px;
+    margin-bottom:15px;
+}
+
+.stat{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:7px;
+    padding:13px;
+}
+
+.stat-top{
+    display:flex;
+    justify-content:space-between;
+    color:var(--muted);
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.7px;
+}
+
+.stat-number{
+    font-size:25px;
+    font-weight:700;
+    margin-top:4px;
+}
+
+.progress{
+    height:6px;
+    background:#0c0f0c;
+    margin-top:8px;
+    border-radius:10px;
+    overflow:hidden;
+}
+
+.progress-fill{
+    height:100%;
+    width:0%;
+    background:var(--green);
+    transition:.25s;
+}
+
+/* LAYOUT */
+
+.content{
+    display:grid;
+    grid-template-columns:260px 1fr;
+    gap:15px;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:13px;
+    height:max-content;
+    position:sticky;
+    top:15px;
+}
+
+.sidebar-title{
+    color:var(--muted);
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    margin:7px 8px;
+}
+
+.nav-button{
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:11px;
+    margin-bottom:4px;
+    background:transparent;
+    border:1px solid transparent;
+    color:var(--text);
+    text-align:left;
+    border-radius:6px;
+}
+
+.nav-button:hover{
+    background:var(--panel2);
+}
+
+.nav-button.active{
+    background:#213a20;
+    border-color:#3f7339;
+    color:var(--green2);
+}
+
+.nav-count{
+    color:var(--muted);
+    font-size:11px;
+}
+
+.category{
+    margin-top:15px;
+    border-top:1px solid var(--border);
+    padding-top:12px;
+}
+
+.category button{
+    width:100%;
+    padding:8px 10px;
+    background:transparent;
+    color:var(--muted);
+    border:0;
+    text-align:left;
+    border-radius:5px;
+}
+
+.category button:hover{
+    color:var(--text);
+    background:var(--panel2);
+}
+
+/* RESULTS */
+
+.results-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:10px;
+}
+
+.results-head h2{
+    margin:0;
+    font-size:19px;
+}
+
+.results-head span{
+    color:var(--muted);
+    font-size:12px;
+}
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+}
+
+.card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:15px;
+    transition:.15s;
+    position:relative;
+    overflow:hidden;
+}
+
+.card:hover{
+    border-color:#587057;
+    transform:translateY(-2px);
+    box-shadow:0 8px 22px rgba(0,0,0,.18);
+}
+
+.card.favorite{
+    border-color:#8b7337;
+}
+
+.card.discovered{
+    background:
+        linear-gradient(135deg,rgba(98,197,84,.06),transparent),
+        var(--panel);
+}
+
+.card-top{
+    display:flex;
+    gap:12px;
+    align-items:center;
+}
+
+.icon{
+    width:50px;
+    height:50px;
+    display:grid;
+    place-items:center;
+    flex:none;
+    background:var(--panel3);
+    border:1px solid var(--border);
+    border-radius:6px;
+    font-size:27px;
+}
+
+.card-title{
+    flex:1;
+    min-width:0;
+}
+
+.card-title h3{
+    margin:0;
+    font-size:16px;
+}
+
+.type{
+    color:var(--muted);
+    font-size:11px;
+    margin-top:3px;
+}
+
+.star{
+    border:0;
+    background:transparent;
+    color:#6d756c;
+    font-size:20px;
+    padding:2px;
+}
+
+.star.on{
+    color:var(--gold);
+}
+
+.description{
+    color:#c5ccc2;
+    font-size:12px;
+    line-height:1.55;
+    margin:12px 0;
+}
+
+.tags{
+    display:flex;
+    flex-wrap:wrap;
+    gap:5px;
+}
+
+.tag{
+    background:#222922;
+    border:1px solid #354035;
+    color:#abb7a8;
+    border-radius:4px;
+    padding:4px 6px;
+    font-size:10px;
+}
+
+.tag.green{
+    color:#91d589;
+    border-color:#416b3d;
+}
+
+.tag.red{
+    color:#e28a8a;
+    border-color:#713d3d;
+}
+
+.tag.blue{
+    color:#90bde9;
+    border-color:#3d5e7c;
+}
+
+.card-actions{
+    display:flex;
+    gap:6px;
+    margin-top:12px;
+}
+
+.card-actions button{
+    flex:1;
+    padding:7px;
+    border-radius:5px;
+    border:1px solid var(--border);
+    background:var(--panel2);
+    color:var(--text);
+    font-size:11px;
+}
+
+.card-actions button:hover{
+    border-color:var(--green);
+}
+
+.discovered-badge{
+    position:absolute;
+    top:8px;
+    right:8px;
+    color:var(--green2);
+    font-size:10px;
+    opacity:.9;
+}
+
+/* MODAL */
+
+.overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.7);
+    backdrop-filter:blur(4px);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    z-index:100;
+}
+
+.overlay.show{
+    display:flex;
+}
+
+.modal{
+    width:min(760px,100%);
+    max-height:90vh;
+    overflow:auto;
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-top:3px solid var(--green);
+    border-radius:10px;
+    box-shadow:0 25px 80px rgba(0,0,0,.55);
+}
+
+.modal-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:20px;
+    border-bottom:1px solid var(--border);
+}
+
+.modal-head h2{
+    margin:0;
+}
+
+.close{
+    background:transparent;
+    border:0;
+    color:var(--muted);
+    font-size:26px;
+}
+
+.modal-body{
+    padding:20px;
+}
+
+.detail-hero{
+    display:flex;
+    gap:18px;
+    align-items:center;
+    padding:15px;
+    background:var(--panel2);
+    border-radius:7px;
+}
+
+.detail-icon{
+    font-size:55px;
+}
+
+.detail-hero h3{
+    margin:0 0 5px;
+    font-size:25px;
+}
+
+.detail-section{
+    margin-top:20px;
+}
+
+.detail-section h4{
+    margin:0 0 8px;
+    color:var(--green2);
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.8px;
+}
+
+.detail-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:7px;
+}
+
+.detail-item{
+    background:var(--panel2);
+    padding:10px;
+    border-radius:5px;
+}
+
+.detail-item small{
+    display:block;
+    color:var(--muted);
+    font-size:10px;
+    margin-bottom:3px;
+}
+
+.detail-item strong{
+    font-size:12px;
+}
+
+/* EMPTY */
+
+.empty{
+    text-align:center;
+    padding:70px 20px;
+    color:var(--muted);
+    background:var(--panel);
+    border:1px dashed var(--border);
+    border-radius:8px;
+}
+
+.empty-icon{
+    font-size:45px;
+    margin-bottom:10px;
+}
+
+/* TOAST */
+
+.toast{
+    position:fixed;
+    bottom:22px;
+    left:50%;
+    transform:translateX(-50%) translateY(100px);
+    opacity:0;
+    background:#1e291e;
+    border:1px solid #4d8548;
+    color:#d7ead4;
+    padding:11px 18px;
+    border-radius:6px;
+    z-index:300;
+    transition:.25s;
+    box-shadow:var(--shadow);
+}
+
+.toast.show{
+    transform:translateX(-50%) translateY(0);
+    opacity:1;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:1100px){
+    .cards{grid-template-columns:repeat(2,1fr)}
+}
+
+@media(max-width:800px){
+    .toolbar{
+        grid-template-columns:1fr 1fr;
+    }
+
+    .toolbar .search{
+        grid-column:span 2;
+    }
+
+    .content{
+        grid-template-columns:1fr;
+    }
+
+    .sidebar{
+        position:static;
+    }
+
+    .dashboard{
+        grid-template-columns:repeat(2,1fr);
+    }
+}
+
+@media(max-width:550px){
+    .app{padding:10px}
+
+    header{padding:20px}
+
+    h1{font-size:25px}
+
+    .cards{
+        grid-template-columns:1fr;
+    }
+
+    .toolbar{
+        grid-template-columns:1fr;
+    }
+
+    .toolbar .search{
+        grid-column:auto;
+    }
+
+    .dashboard{
+        grid-template-columns:1fr 1fr;
+    }
+
+    .detail-grid{
+        grid-template-columns:1fr;
+    }
+}
 </style>
+
 </head>
 
 <body>
 
 <div class="app">
 
-    <header>
-        <div class="brand">
-            <h1>⚔ Chronicle of the Adventurer</h1>
-            <p>A living character sheet for heroes, legends, and questionable decisions.</p>
+<header>
+    <div class="logo">
+        <div class="logo-icon">⛏</div>
+        <div>
+            <h1>BlockAtlas</h1>
+            <p class="subtitle">The Minecraft Block & Mob Field Guide</p>
         </div>
-
-        <div class="header-actions">
-            <button class="btn green" onclick="longRest()">🔥 Campfire / Long Rest</button>
-            <button class="btn" onclick="saveCharacter()">💾 Save</button>
-            <button class="btn danger" onclick="resetCharacter()">↻ Reset</button>
-        </div>
-    </header>
-
-    <!-- CHARACTER INFORMATION -->
-
-    <section class="character-banner">
-
-        <div class="field">
-            <label>Character Name</label>
-            <input id="characterName" placeholder="Unnamed Adventurer">
-        </div>
-
-        <div class="field">
-            <label>Class</label>
-            <input id="className" placeholder="Fighter">
-        </div>
-
-        <div class="field">
-            <label>Race</label>
-            <input id="race" placeholder="Human">
-        </div>
-
-        <div class="field">
-            <label>Level</label>
-            <input id="level" type="number" min="1" value="1">
-        </div>
-
-        <div class="field">
-            <label>Background</label>
-            <input id="background" placeholder="Soldier">
-        </div>
-
-        <div class="field">
-            <label>Alignment</label>
-            <input id="alignment" placeholder="Neutral Good">
-        </div>
-
-    </section>
-
-    <div class="main-grid">
-
-        <!-- LEFT SIDE -->
-
-        <main class="left">
-
-            <!-- ABILITY SCORES -->
-
-            <section class="card">
-                <h2>Ability Scores <span>Core Attributes</span></h2>
-
-                <div class="stat-grid">
-
-                    <div class="stat">
-                        <div class="stat-name">STR</div>
-                        <input class="ability" data-stat="str" type="number" value="10">
-                    </div>
-
-                    <div class="stat">
-                        <div class="stat-name">DEX</div>
-                        <input class="ability" data-stat="dex" type="number" value="10">
-                    </div>
-
-                    <div class="stat">
-                        <div class="stat-name">CON</div>
-                        <input class="ability" data-stat="con" type="number" value="10">
-                    </div>
-
-                    <div class="stat">
-                        <div class="stat-name">INT</div>
-                        <input class="ability" data-stat="int" type="number" value="10">
-                    </div>
-
-                    <div class="stat">
-                        <div class="stat-name">WIS</div>
-                        <input class="ability" data-stat="wis" type="number" value="10">
-                    </div>
-
-                    <div class="stat">
-                        <div class="stat-name">CHA</div>
-                        <input class="ability" data-stat="cha" type="number" value="10">
-                    </div>
-
-                </div>
-            </section>
-
-            <!-- HP -->
-
-            <section class="card">
-                <h2>Vitality <span>Keep yourself alive</span></h2>
-
-                <div class="hp-area">
-
-                    <div class="hp-box">
-                        <label>Current HP</label>
-
-                        <div class="hp-number">
-                            <input id="currentHP" type="number" value="10">
-                            <span>/</span>
-                            <input id="maxHP" type="number" value="10">
-                        </div>
-
-                        <div class="hp-controls">
-                            <input id="hpAmount" type="number" min="1" value="1">
-                            <button class="btn danger" onclick="changeHP(-1)">− Damage</button>
-                            <button class="btn green" onclick="changeHP(1)">+ Heal</button>
-                        </div>
-
-                        <div class="hp-bar">
-                            <div class="hp-fill" id="hpFill"></div>
-                        </div>
-
-                        <div class="hp-status" id="hpStatus">Healthy</div>
-                    </div>
-
-                    <div class="hp-box">
-                        <label>Temporary HP</label>
-                        <input id="tempHP" type="number" min="0" value="0">
-
-                        <div style="height:12px"></div>
-
-                        <label>Hit Dice</label>
-                        <input id="hitDice" placeholder="1d10">
-
-                        <div style="height:12px"></div>
-
-                        <label>Death Saves</label>
-                        <div style="display:flex; gap:15px; margin-top:7px;">
-                            <label style="text-transform:none;">
-                                <input type="checkbox" class="death-success"> Success
-                            </label>
-                            <label style="text-transform:none;">
-                                <input type="checkbox" class="death-success"> Success
-                            </label>
-                            <label style="text-transform:none;">
-                                <input type="checkbox" class="death-success"> Success
-                            </label>
-                        </div>
-                    </div>
-
-                </div>
-            </section>
-
-            <!-- COMBAT STATS -->
-
-            <section class="card">
-                <h2>Combat Statistics</h2>
-
-                <div class="quick-stats">
-
-                    <div class="quick-stat">
-                        <strong>ARMOR CLASS</strong>
-                        <input id="armorClass" type="number" value="10">
-                    </div>
-
-                    <div class="quick-stat">
-                        <strong>INITIATIVE</strong>
-                        <input id="initiative" type="number" value="0">
-                    </div>
-
-                    <div class="quick-stat">
-                        <strong>SPEED</strong>
-                        <input id="speed" type="number" value="30">
-                    </div>
-
-                    <div class="quick-stat">
-                        <strong>PROF. BONUS</strong>
-                        <input id="profBonus" type="number" value="2">
-                    </div>
-
-                </div>
-            </section>
-
-            <!-- WEAPONS -->
-
-            <section class="card">
-                <h2>
-                    Weapons
-                    <button class="btn primary" onclick="addWeapon()">+ Add Weapon</button>
-                </h2>
-
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Name</th>
-                                <th>Attack Bonus</th>
-                                <th>Damage / Type</th>
-                                <th>Range</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-
-                        <tbody id="weaponTable"></tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- FEATS -->
-
-            <section class="card">
-                <h2>
-                    Feats & Features
-                    <button class="btn primary" onclick="addListItem('featList')">+ Add</button>
-                </h2>
-
-                <div id="featList" class="list"></div>
-            </section>
-
-            <!-- NOTES -->
-
-            <section class="card">
-                <h2>Character Notes</h2>
-                <textarea id="notes" placeholder="Backstory, spells, goals, important NPCs, mysterious prophecies..."></textarea>
-            </section>
-
-        </main>
-
-        <!-- RIGHT SIDE -->
-
-        <aside class="right">
-
-            <!-- DICE ROLLER -->
-
-            <section class="card">
-                <h2>🎲 Dice Roller <span>Roll the bones</span></h2>
-
-                <div class="dice-display">
-                    <div id="diceResult">—</div>
-                    <div id="diceDetail">Choose a die to roll</div>
-                </div>
-
-                <div class="dice-buttons">
-                    <button class="die" onclick="rollDice(4)">d4</button>
-                    <button class="die" onclick="rollDice(6)">d6</button>
-                    <button class="die" onclick="rollDice(8)">d8</button>
-                    <button class="die" onclick="rollDice(10)">d10</button>
-                    <button class="die" onclick="rollDice(12)">d12</button>
-                    <button class="die" onclick="rollDice(20)">d20</button>
-                    <button class="die" onclick="rollDice(100)">d100</button>
-                    <button class="die" onclick="rollD20WithModifier()">d20 + Prof</button>
-                </div>
-
-                <div class="dice-custom">
-                    <input id="diceCount" type="number" min="1" max="100" value="1" placeholder="Count">
-                    <select id="diceSides">
-                        <option value="4">d4</option>
-                        <option value="6">d6</option>
-                        <option value="8">d8</option>
-                        <option value="10">d10</option>
-                        <option value="12">d12</option>
-                        <option value="20" selected>d20</option>
-                        <option value="100">d100</option>
-                    </select>
-                    <button class="btn primary" onclick="customRoll()">Roll</button>
-                </div>
-
-                <div class="history" id="diceHistory">
-                    <div class="empty">No rolls yet.</div>
-                </div>
-            </section>
-
-            <!-- CAMPFIRE -->
-
-            <section class="card campfire">
-                <h2>🔥 Adventurer's Camp</h2>
-
-                <div class="campfire-icon">🔥</div>
-
-                <div class="rest-text">
-                    A quiet fire, a warm meal, and a moment to recover.
-                </div>
-
-                <button class="btn primary" style="width:100%;" onclick="longRest()">
-                    Take a Long Rest
-                </button>
-            </section>
-
-            <!-- INVENTORY -->
-
-            <section class="card">
-                <h2>
-                    Inventory
-                    <button class="btn primary" onclick="addListItem('inventoryList')">+ Add</button>
-                </h2>
-
-                <div id="inventoryList" class="list"></div>
-            </section>
-
-            <!-- CURRENCY -->
-
-            <section class="card">
-                <h2>Currency</h2>
-
-                <div class="quick-stats">
-                    <div class="quick-stat">
-                        <strong>PLATINUM</strong>
-                        <input id="currencyPP" type="number" min="0" value="0">
-                    </div>
-
-                    <div class="quick-stat">
-                        <strong>GOLD</strong>
-                        <input id="currencyGP" type="number" min="0" value="0">
-                    </div>
-
-                    <div class="quick-stat">
-                        <strong>SILVER</strong>
-                        <input id="currencySP" type="number" min="0" value="0">
-                    </div>
-
-                    <div class="quick-stat">
-                        <strong>COPPER</strong>
-                        <input id="currencyCP" type="number" min="0" value="0">
-                    </div>
-                </div>
-            </section>
-
-            <!-- ADVENTURE LOG -->
-
-            <section class="card">
-                <h2>📜 Adventure Log</h2>
-
-                <div id="adventureLog" class="log">
-                    <div class="empty">Your adventure has not yet begun.</div>
-                </div>
-            </section>
-
-        </aside>
-
     </div>
+</header>
 
-    <footer>
-        Chronicle of the Adventurer • Autosaves locally in your browser
-    </footer>
+<div class="toolbar">
+
+```
+<div class="search">
+    <span class="search-icon">⌕</span>
+    <input
+        id="search"
+        type="search"
+        placeholder="Search blocks, mobs, uses, biomes..."
+        autocomplete="off"
+    >
+</div>
+
+<select class="control" id="sort">
+    <option value="name">Name A–Z</option>
+    <option value="nameDesc">Name Z–A</option>
+    <option value="category">Category</option>
+    <option value="discovered">Undiscovered First</option>
+</select>
+
+<button class="btn" onclick="randomEntry()">🎲 Random</button>
+
+<button class="btn green" onclick="showUndiscovered()">🔍 Missing</button>
+```
 
 </div>
 
+<div class="dashboard">
+
+```
+<div class="stat">
+    <div class="stat-top">
+        <span>Entries</span>
+        <span id="entryCount">0</span>
+    </div>
+    <div class="stat-number" id="totalEntries">0</div>
+</div>
+
+<div class="stat">
+    <div class="stat-top">
+        <span>Blocks</span>
+        <span>▦</span>
+    </div>
+    <div class="stat-number" id="blockCount">0</div>
+</div>
+
+<div class="stat">
+    <div class="stat-top">
+        <span>Mobs</span>
+        <span>◆</span>
+    </div>
+    <div class="stat-number" id="mobCount">0</div>
+</div>
+
+<div class="stat">
+    <div class="stat-top">
+        <span>Discovered</span>
+        <span id="percent">0%</span>
+    </div>
+    <div class="stat-number" id="discoveredCount">0</div>
+    <div class="progress">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+</div>
+```
+
+</div>
+
+<div class="content">
+
+<aside class="sidebar">
+
+```
+<div class="sidebar-title">Explore</div>
+
+<button class="nav-button active" data-filter="all">
+    <span>📚 Everything</span>
+    <span class="nav-count" id="allCount"></span>
+</button>
+
+<button class="nav-button" data-filter="block">
+    <span>▦ Blocks</span>
+    <span class="nav-count" id="sideBlockCount"></span>
+</button>
+
+<button class="nav-button" data-filter="mob">
+    <span>◆ Mobs</span>
+    <span class="nav-count" id="sideMobCount"></span>
+</button>
+
+<button class="nav-button" data-filter="favorite">
+    <span>★ Favorites</span>
+    <span class="nav-count" id="favCount"></span>
+</button>
+
+<button class="nav-button" data-filter="discovered">
+    <span>✓ Discovered</span>
+    <span class="nav-count" id="discSideCount"></span>
+</button>
+
+<div class="category">
+
+    <div class="sidebar-title">Block Categories</div>
+
+    <button onclick="categoryFilter('Natural')">🌿 Natural</button>
+    <button onclick="categoryFilter('Building')">🧱 Building</button>
+    <button onclick="categoryFilter('Ores')">💎 Ores</button>
+    <button onclick="categoryFilter('Utility')">⚙ Utility</button>
+    <button onclick="categoryFilter('Redstone')">🔴 Redstone</button>
+    <button onclick="categoryFilter('Nether')">🔥 Nether</button>
+    <button onclick="categoryFilter('End')">🌌 End</button>
+
+</div>
+
+<div class="category">
+
+    <div class="sidebar-title">Mob Types</div>
+
+    <button onclick="mobTypeFilter('Passive')">😊 Passive</button>
+    <button onclick="mobTypeFilter('Neutral')">😐 Neutral</button>
+    <button onclick="mobTypeFilter('Hostile')">☠ Hostile</button>
+    <button onclick="mobTypeFilter('Aquatic')">🌊 Aquatic</button>
+
+</div>
+```
+
+</aside>
+
+<main>
+
+```
+<div class="results-head">
+    <h2 id="resultsTitle">All Entries</h2>
+    <span id="resultsCount"></span>
+</div>
+
+<div class="cards" id="cards"></div>
+```
+
+</main>
+
+</div>
+
+</div>
+
+<div class="overlay" id="overlay">
+
+```
+<div class="modal">
+
+    <div class="modal-head">
+        <h2 id="modalTitle">Entry</h2>
+        <button class="close" onclick="closeModal()">×</button>
+    </div>
+
+    <div class="modal-body" id="modalBody"></div>
+
+</div>
+```
+
+</div>
+
+<div class="toast" id="toast"></div>
+
 <script>
-/* =========================================================
-   CHRONICLE OF THE ADVENTURER
-   Self-contained D&D character tracker
-========================================================= */
-
-const STORAGE_KEY = "chronicle_adventurer_sheet_v1";
-
-let diceHistory = [];
-let adventureLog = [];
 
 /* =========================================================
-   GENERAL HELPERS
+   BLOCKATLAS DATA
+   Curated Minecraft reference data
 ========================================================= */
 
-function $(id) {
-    return document.getElementById(id);
-}
+const entries = [
 
-function saveCharacter(showMessage = false) {
-    const data = {
-        fields: {},
-        abilities: {},
-        weapons: [],
-        feats: getListItems("featList"),
-        inventory: getListItems("inventoryList"),
-        diceHistory,
-        adventureLog
-    };
+/* ===================== BLOCKS ===================== */
 
-    const ids = [
-        "characterName",
-        "className",
-        "race",
-        "level",
-        "background",
-        "alignment",
-        "currentHP",
-        "maxHP",
-        "tempHP",
-        "hitDice",
-        "armorClass",
-        "initiative",
-        "speed",
-        "profBonus",
-        "notes",
-        "currencyPP",
-        "currencyGP",
-        "currencySP",
-        "currencyCP"
-    ];
+{name:"Stone",type:"block",category:"Natural",icon:"🪨",desc:"A common Overworld stone block found underground.",where:"Overworld underground",hardness:"1.5",tool:"Pickaxe",renewable:"No",notes:"Smelts into smooth stone."},
 
-    ids.forEach(id => {
-        data.fields[id] = $(id).value;
-    });
+{name:"Cobblestone",type:"block",category:"Natural",icon:"🪨",desc:"A common stone block obtained by mining stone.",where:"Mined from stone",hardness:"2",tool:"Pickaxe",renewable:"Yes",notes:"Useful for basic tools and many crafting recipes."},
 
-    document.querySelectorAll(".ability").forEach(input => {
-        data.abilities[input.dataset.stat] = input.value;
-    });
+{name:"Dirt",type:"block",category:"Natural",icon:"🟫",desc:"A common soil block that supports grass and can be farmed when converted to farmland.",where:"Overworld",hardness:"0.5",tool:"Shovel",renewable:"Yes",notes:"Can be tilled into farmland."},
 
-    document.querySelectorAll("#weaponTable tr").forEach(row => {
-        const inputs = row.querySelectorAll("input");
+{name:"Grass Block",type:"block",category:"Natural",icon:"🌱",desc:"A dirt block covered with grass.",where:"Overworld surface",hardness:"0.6",tool:"Shovel",renewable:"Yes",notes:"Grass can spread to nearby dirt."},
 
-        data.weapons.push({
-            name: inputs[0].value,
-            attack: inputs[1].value,
-            damage: inputs[2].value,
-            range: inputs[3].value
-        });
-    });
+{name:"Sand",type:"block",category:"Natural",icon:"🟨",desc:"A gravity-affected block commonly found in deserts and beaches.",where:"Deserts, beaches, rivers",hardness:"0.5",tool:"Shovel",renewable:"Yes",notes:"Can be smelted into glass."},
 
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+{name:"Red Sand",type:"block",category:"Natural",icon:"🟥",desc:"A red variant of sand commonly found in badlands.",where:"Badlands",hardness:"0.5",tool:"Shovel",renewable:"Yes",notes:"Can be smelted into glass."},
 
-    updateHP();
+{name:"Gravel",type:"block",category:"Natural",icon:"◼",desc:"A gravity-affected block that can drop flint.",where:"Overworld underground and beaches",hardness:"0.6",tool:"Shovel",renewable:"Yes",notes:"Flint can be obtained when gravel is broken."},
 
-    if (showMessage) {
-        temporaryMessage("Character saved!");
-    }
-}
+{name:"Clay",type:"block",category:"Natural",icon:"🔷",desc:"A soft block found near and underwater in many Overworld environments.",where:"Rivers, lakes, oceans",hardness:"0.6",tool:"Shovel",renewable:"Yes",notes:"Drops clay balls when mined."},
 
-function loadCharacter() {
-    const raw = localStorage.getItem(STORAGE_KEY);
+{name:"Snow Block",type:"block",category:"Natural",icon:"❄",desc:"A compact block of snow.",where:"Snowy biomes",hardness:"0.2",tool:"Shovel",renewable:"Yes",notes:"Snow blocks do not melt from light."},
 
-    if (!raw) {
-        addWeapon("Longsword", "+2", "1d8 slashing", "5 ft.");
-        addListItem("featList", "Second Wind");
-        addListItem("inventoryList", "Backpack");
-        addLog("Your adventure begins.");
-        updateHP();
-        return;
-    }
+{name:"Ice",type:"block",category:"Natural",icon:"🧊",desc:"A translucent frozen-water block.",where:"Cold biomes",hardness:"0.5",tool:"Pickaxe",renewable:"Yes",notes:"Silk Touch can obtain the block."},
 
-    try {
-        const data = JSON.parse(raw);
+{name:"Packed Ice",type:"block",category:"Natural",icon:"🧊",desc:"A denser form of ice that does not melt.",where:"Icebergs and snowy areas",hardness:"0.5",tool:"Pickaxe",renewable:"Yes",notes:"Useful for fast travel on ice."},
 
-        Object.entries(data.fields || {}).forEach(([id, value]) => {
-            if ($(id)) $(id).value = value;
-        });
+{name:"Blue Ice",type:"block",category:"Natural",icon:"💠",desc:"A slippery blue ice block.",where:"Icebergs",hardness:"2.8",tool:"Pickaxe",renewable:"Yes",notes:"Provides very fast boat travel."},
 
-        Object.entries(data.abilities || {}).forEach(([stat, value]) => {
-            const input = document.querySelector(`[data-stat="${stat}"]`);
-            if (input) input.value = value;
-        });
+{name:"Moss Block",type:"block",category:"Natural",icon:"🌿",desc:"A lush green block that can spread using bone meal.",where:"Lush Caves",hardness:"0.1",tool:"Hoe",renewable:"Yes",notes:"Bone meal can spread moss to nearby blocks."},
 
-        $("weaponTable").innerHTML = "";
+{name:"Deepslate",type:"block",category:"Natural",icon:"⬛",desc:"A dark stone found deep underground.",where:"Deep underground",hardness:"3",tool:"Pickaxe",renewable:"Yes",notes:"Ores can occur as deepslate variants."},
 
-        (data.weapons || []).forEach(w => {
-            addWeapon(w.name, w.attack, w.damage, w.range);
-        });
+{name:"Tuff",type:"block",category:"Natural",icon:"🪨",desc:"A stone-like block generated underground.",where:"Overworld underground",hardness:"1.5",tool:"Pickaxe",renewable:"Yes",notes:"Used in several decorative block families."},
 
-        $("featList").innerHTML = "";
-        (data.feats || []).forEach(item => addListItem("featList", item));
+{name:"Calcite",type:"block",category:"Natural",icon:"⬜",desc:"A white mineral block associated with amethyst geodes.",where:"Amethyst geodes",hardness:"0.75",tool:"Pickaxe",renewable:"No",notes:"Mainly decorative."},
 
-        $("inventoryList").innerHTML = "";
-        (data.inventory || []).forEach(item => addListItem("inventoryList", item));
+{name:"Dripstone Block",type:"block",category:"Natural",icon:"🔻",desc:"A stone block associated with dripstone caves.",where:"Dripstone Caves",hardness:"1.5",tool:"Pickaxe",renewable:"Yes",notes:"Used to craft pointed dripstone."},
 
-        diceHistory = data.diceHistory || [];
-        adventureLog = data.adventureLog || [];
+{name:"Obsidian",type:"block",category:"Natural",icon:"🟪",desc:"A very hard volcanic-looking block formed when water meets lava.",where:"Overworld and generated structures",hardness:"50",tool:"Diamond or Netherite Pickaxe",renewable:"Yes",notes:"Used to build Nether portals."},
 
-        renderDiceHistory();
-        renderAdventureLog();
-        updateHP();
+{name:"Crying Obsidian",type:"block",category:"Nether",icon:"💜",desc:"A glowing purple obsidian variant.",where:"Ruined Portals and Bastion Remnants",hardness:"50",tool:"Diamond or Netherite Pickaxe",renewable:"Yes",notes:"Used to craft respawn anchors."},
 
-    } catch (error) {
-        console.error("Save data was corrupted:", error);
-        localStorage.removeItem(STORAGE_KEY);
-        location.reload();
-    }
-}
+{name:"Netherrack",type:"block",category:"Nether",icon:"🔴",desc:"A common reddish stone that makes up much of the Nether.",where:"Nether",hardness:"0.4",tool:"Pickaxe",renewable:"Yes",notes:"Burns quickly when set on fire."},
+
+{name:"Soul Sand",type:"block",category:"Nether",icon:"😈",desc:"A slow, sandy Nether block with a haunting appearance.",where:"Soul Sand Valley and Nether",hardness:"0.5",tool:"Shovel",renewable:"Yes",notes:"Slows entities walking across it."},
+
+{name:"Soul Soil",type:"block",category:"Nether",icon:"🟫",desc:"A soul-filled soil block found in the Nether.",where:"Soul Sand Valleys",hardness:"0.5",tool:"Shovel",renewable:"Yes",notes:"Can produce blue soul fire."},
+
+{name:"Basalt",type:"block",category:"Nether",icon:"⬛",desc:"A dark volcanic block common in basalt deltas.",where:"Basalt Deltas",hardness:"1.25",tool:"Pickaxe",renewable:"Yes",notes:"Can be polished."},
+
+{name:"Blackstone",type:"block",category:"Nether",icon:"◼",desc:"A dark Nether stone that can substitute for cobblestone in many recipes.",where:"Nether",hardness:"1.5",tool:"Pickaxe",renewable:"Yes",notes:"Has polished and brick variants."},
+
+{name:"Glowstone",type:"block",category:"Nether",icon:"💡",desc:"A luminous block that naturally occurs in the Nether.",where:"Nether ceilings",hardness:"0.3",tool:"Any",renewable:"Yes",notes:"Drops glowstone dust unless mined with Silk Touch."},
+
+{name:"Nether Quartz Ore",type:"block",category:"Ores",icon:"⬜",desc:"A Nether ore that provides quartz.",where:"Nether",hardness:"3",tool:"Pickaxe",renewable:"Yes",notes:"Quartz is important for comparators and observers."},
+
+{name:"Nether Gold Ore",type:"block",category:"Ores",icon:"🟨",desc:"A Nether ore that drops gold nuggets.",where:"Nether",hardness:"3",tool:"Pickaxe",renewable:"Yes",notes:"Fortune can increase its drops."},
+
+{name:"Ancient Debris",type:"block",category:"Ores",icon:"🟫",desc:"A rare Nether block used to obtain netherite.",where:"Nether",hardness:"30",tool:"Diamond or Netherite Pickaxe",renewable:"No",notes:"Smelts into netherite scrap."},
+
+{name:"Netherite Block",type:"block",category:"Nether",icon:"⬛",desc:"A durable storage block made from netherite ingots.",where:"Crafted",hardness:"50",tool:"Diamond or Netherite Pickaxe",renewable:"Yes",notes:"Extremely resistant to explosions."},
+
+{name:"End Stone",type:"block",category:"End",icon:"🟨",desc:"The pale stone that forms much of the End islands.",where:"The End",hardness:"3",tool:"Pickaxe",renewable:"Yes",notes:"Can be crafted into End stone bricks."},
+
+{name:"Purpur Block",type:"block",category:"End",icon:"🟪",desc:"A purple decorative block found in End Cities.",where:"End Cities",hardness:"1.5",tool:"Pickaxe",renewable:"No",notes:"Part of the Purpur block family."},
+
+{name:"End Stone Bricks",type:"block",category:"End",icon:"🧱",desc:"A decorative brick made from End stone.",where:"Crafted / End Cities",hardness:"3",tool:"Pickaxe",renewable:"Yes",notes:"Common End building material."},
+
+{name:"Oak Log",type:"block",category:"Building",icon:"🪵",desc:"The log of the oak tree.",where:"Overworld forests",hardness:"2",tool:"Axe",renewable:"Yes",notes:"Can be stripped and crafted into planks."},
+
+{name:"Spruce Log",type:"block",category:"Building",icon:"🪵",desc:"The log of the spruce tree.",where:"Taiga biomes",hardness:"2",tool:"Axe",renewable:"Yes",notes:"Produces spruce planks."},
+
+{name:"Birch Log",type:"block",category:"Building",icon:"🪵",desc:"The log of the birch tree.",where:"Birch forests",hardness:"2",tool:"Axe",renewable:"Yes",notes:"Produces birch planks."},
+
+{name:"Jungle Log",type:"block",category:"Building",icon:"🪵",desc:"The log of the jungle tree.",where:"Jungles",hardness:"2",tool:"Axe",renewable:"Yes",notes:"Produces jungle planks."},
+
+{name:"Acacia Log",type:"block",category:"Building",icon:"🪵",desc:"The log of the acacia tree.",where:"Savannas",hardness:"2",tool:"Axe",renewable:"Yes",notes:"Produces acacia planks."},
+
+{name:"Dark Oak Log",type:"block",category:"Building",icon:"🪵",desc:"A dark wood log from dark oak trees.",where:"Dark Forests",hardness:"2",tool:"Axe",renewable:"Yes",notes:"Produces dark oak planks."},
+
+{name:"Mangrove Log",type:"block",category:"Building",icon:"🪵",desc:"A reddish log from mangrove trees.",where:"Mangrove Swamps",hardness:"2",tool:"Axe",renewable:"Yes",notes:"Produces mangrove planks."},
+
+{name:"Cherry Log",type:"block",category:"Building",icon:"🌸",desc:"A pink-toned log from cherry trees.",where:"Cherry Groves",hardness:"2",tool:"Axe",renewable:"Yes",notes:"Produces cherry planks."},
+
+{name:"Bamboo Block",type:"block",category:"Building",icon:"🎋",desc:"A block crafted from bamboo.",where:"Crafted / Bamboo Jungles",hardness:"2",tool:"Axe",renewable:"Yes",notes:"Can be stripped."},
+
+{name:"Stone Bricks",type:"block",category:"Building",icon:"🧱",desc:"A decorative masonry block crafted from stone.",where:"Crafted / structures",hardness:"1.5",tool:"Pickaxe",renewable:"Yes",notes:"Has mossy, cracked and chiseled variants."},
+
+{name:"Bricks",type:"block",category:"Building",icon:"🧱",desc:"A decorative brick block made from brick items.",where:"Crafted",hardness:"2",tool:"Pickaxe",renewable:"Yes",notes:"Purely decorative."},
+
+{name:"Glass",type:"block",category:"Building",icon:"🪟",desc:"A transparent block created by smelting sand.",where:"Crafted",hardness:"0.3",tool:"Any",renewable:"Yes",notes:"Normally drops nothing when broken."},
+
+{name:"White Concrete",type:"block",category:"Building",icon:"⬜",desc:"A solid white building block.",where:"Crafted",hardness:"1.8",tool:"Pickaxe",renewable:"Yes",notes:"Concrete powder becomes concrete when contacting water."},
+
+{name:"Terracotta",type:"block",category:"Building",icon:"🟫",desc:"A hardened clay building block available in many colors.",where:"Badlands / crafted",hardness:"1.25",tool:"Pickaxe",renewable:"Yes",notes:"Can be smelted into terracotta."},
+
+{name:"Bookshelf",type:"block",category:"Utility",icon:"📚",desc:"A decorative block used to support enchanting setups.",where:"Villages / crafted",hardness:"1.5",tool:"Axe",renewable:"Yes",notes:"Placed bookshelves can increase an enchanting table's power."},
+
+{name:"Crafting Table",type:"block",category:"Utility",icon:"🛠",desc:"A workstation that provides a 3×3 crafting grid.",where:"Crafted",hardness:"2.5",tool:"Axe",renewable:"Yes",notes:"Essential early-game utility block."},
+
+{name:"Furnace",type:"block",category:"Utility",icon:"🔥",desc:"A furnace smelts many items using fuel.",where:"Crafted / villages",hardness:"3.5",tool:"Pickaxe",renewable:"Yes",notes:"Can cook food and smelt ores."},
+
+{name:"Blast Furnace",type:"block",category:"Utility",icon:"⚒",desc:"A furnace specialized for smelting ores and metal-related items.",where:"Crafted / villages",hardness:"3.5",tool:"Pickaxe",renewable:"Yes",notes:"Smelts applicable items twice as fast as a furnace."},
+
+{name:"Smoker",type:"block",category:"Utility",icon:"🍖",desc:"A cooking workstation specialized for food.",where:"Crafted / villages",hardness:"3.5",tool:"Axe",renewable:"Yes",notes:"Cooks applicable food twice as fast as a furnace."},
+
+{name:"Chest",type:"block",category:"Utility",icon:"📦",desc:"A storage block containing 27 inventory slots.",where:"Crafted / structures",hardness:"2.5",tool:"Axe",renewable:"Yes",notes:"Two adjacent chests can form a double chest."},
+
+{name:"Copper Chest",type:"block",category:"Utility",icon:"📦",desc:"A copper storage block introduced in The Copper Age.",where:"Crafted",hardness:"3",tool:"Pickaxe",renewable:"Yes",notes:"Copper chests oxidize over time and have waxed variants."},
+
+{name:"Barrel",type:"block",category:"Utility",icon:"🛢",desc:"A compact storage block with 27 slots.",where:"Crafted / villages",hardness:"2.5",tool:"Axe",renewable:"Yes",notes:"Can be opened even when a solid block is above it."},
+
+{name:"Anvil",type:"block",category:"Utility",icon:"⚒",desc:"A utility block used for repairing, combining and renaming items.",where:"Crafted / villages",hardness:"5",tool:"Pickaxe",renewable:"Yes",notes:"Anvils can become damaged through use."},
+
+{name:"Enchanting Table",type:"block",category:"Utility",icon:"✨",desc:"A workstation used to enchant items with experience and lapis lazuli.",where:"Crafted",hardness:"5",tool:"Pickaxe",renewable:"Yes",notes:"Bookshelves can improve available enchantments."},
+
+{name:"Brewing Stand",type:"block",category:"Utility",icon:"🧪",desc:"A workstation used to brew potions.",where:"Crafted / generated structures",hardness:"0.5",tool:"Pickaxe",renewable:"Yes",notes:"Uses blaze powder as fuel."},
+
+{name:"Beacon",type:"block",category:"Utility",icon:"🔆",desc:"A powerful utility block that can provide effects to nearby players.",where:"Crafted",hardness:"3",tool:"Pickaxe",renewable:"Yes",notes:"Requires a valid mineral pyramid."},
+
+{name:"Bed",type:"block",category:"Utility",icon:"🛏",desc:"A block used to set a player's spawn point and sleep.",where:"Crafted / villages",hardness:"0.2",tool:"Any",renewable:"Yes",notes:"Beds explode when used in the Nether or End."},
+
+{name:"Torch",type:"block",category:"Utility",icon:"🔥",desc:"A basic light source.",where:"Crafted / structures",hardness:"0",tool:"Any",renewable:"Yes",notes:"Prevents hostile mob spawning in sufficiently lit areas."},
+
+{name:"Lantern",type:"block",category:"Utility",icon:"🏮",desc:"A decorative light source.",where:"Crafted / villages",hardness:"3.5",tool:"Pickaxe",renewable:"Yes",notes:"Can be hung beneath blocks."},
+
+{name:"Redstone Dust",type:"block",category:"Redstone",icon:"🔴",desc:"A redstone component that transmits redstone power.",where:"Mined / crafted",hardness:"0",tool:"Any",renewable:"Yes",notes:"Forms the basis of many redstone circuits."},
+
+{name:"Redstone Torch",type:"block",category:"Redstone",icon:"🔴",desc:"A redstone power source that can also invert signals.",where:"Crafted",hardness:"0",tool:"Any",renewable:"Yes",notes:"Used in logic circuits and redstone devices."},
+
+{name:"Lever",type:"block",category:"Redstone",icon:"🎚",desc:"A switch that provides a continuous redstone signal when active.",where:"Crafted",hardness:"0.5",tool:"Any",renewable:"Yes",notes:"Can be attached to many solid surfaces."},
+
+{name:"Button",type:"block",category:"Redstone",icon:"🔘",desc:"A temporary redstone input activated by pressing it.",where:"Crafted",hardness:"0.5",tool:"Any",renewable:"Yes",notes:"Wooden and stone buttons have different activation behavior."},
+
+{name:"Pressure Plate",type:"block",category:"Redstone",icon:"▰",desc:"A redstone input activated by entities standing on it.",where:"Crafted",hardness:"0.5",tool:"Pickaxe",renewable:"Yes",notes:"Behavior varies by material."},
+
+{name:"Piston",type:"block",category:"Redstone",icon:"⬅",desc:"A redstone-powered block that pushes blocks.",where:"Crafted",hardness:"1.5",tool:"Pickaxe",renewable:"Yes",notes:"Sticky pistons can pull a block back."},
+
+{name:"Observer",type:"block",category:"Redstone",icon:"👁",desc:"A redstone component that detects block updates in front of it.",where:"Crafted",hardness:"3.5",tool:"Pickaxe",renewable:"Yes",notes:"Outputs a short redstone pulse when its observed state changes."},
+
+{name:"Dispenser",type:"block",category:"Redstone",icon:"📦",desc:"A container that can activate certain items when powered.",where:"Crafted",hardness:"3.5",tool:"Pickaxe",renewable:"Yes",notes:"Different items have different dispensing behavior."},
+
+{name:"Hopper",type:"block",category:"Redstone",icon:"🔽",desc:"A container that moves items between inventories.",where:"Crafted",hardness:"3",tool:"Pickaxe",renewable:"Yes",notes:"Can also collect dropped items."},
+
+{name:"Note Block",type:"block",category:"Redstone",icon:"🎵",desc:"A redstone component that plays musical notes when activated.",where:"Crafted",hardness:"0.8",tool:"Any",renewable:"Yes",notes:"The instrument changes based on the block beneath it."},
+
+{name:"Copper Block",type:"block",category:"Building",icon:"🟧",desc:"A copper building block that naturally oxidizes over time.",where:"Crafted",hardness:"3",tool:"Pickaxe",renewable:"Yes",notes:"Wax prevents further oxidation."},
+
+{name:"Copper Lantern",type:"block",category:"Utility",icon:"🏮",desc:"A copper-based light source added in The Copper Age.",where:"Crafted",hardness:"3",tool:"Pickaxe",renewable:"Yes",notes:"Has oxidation and waxing mechanics."},
+
+{name:"Shelf",type:"block",category:"Utility",icon:"📚",desc:"A functional decorative storage/display block added in The Copper Age.",where:"Crafted",hardness:"2",tool:"Axe",renewable:"Yes",notes:"Can display and interact with stored items."},
+
+{name:"Amethyst Block",type:"block",category:"Natural",icon:"💜",desc:"A purple block found inside amethyst geodes.",where:"Amethyst geodes",hardness:"1.5",tool:"Pickaxe",renewable:"No",notes:"Different from budding amethyst."},
+
+{name:"Budding Amethyst",type:"block",category:"Natural",icon:"💎",desc:"A special amethyst block that grows amethyst clusters.",where:"Amethyst geodes",hardness:"1.5",tool:"Pickaxe",renewable:"No",notes:"Cannot normally be obtained in Survival."},
+
+{name:"Sculk",type:"block",category:"Natural",icon:"🟦",desc:"A dark block family associated with the Deep Dark.",where:"Deep Dark",hardness:"0.6",tool:"Hoe",renewable:"Yes",notes:"Sculk can spread through catalyst mechanics."},
+
+{name:"Sculk Sensor",type:"block",category:"Redstone",icon:"📡",desc:"A vibration-sensitive block that can output redstone signals.",where:"Deep Dark",hardness:"1.5",tool:"Hoe",renewable:"Yes",notes:"Vibrations are central to its behavior."},
+
+{name:"Sculk Catalyst",type:"block",category:"Redstone",icon:"🔵",desc:"A block that spreads sculk when nearby mobs die.",where:"Deep Dark",hardness:"3",tool:"Hoe",renewable:"Yes",notes:"Important for sculk farms."},
+
+{name:"Spawner",type:"block",category:"Utility",icon:"🌀",desc:"A special block that generates a particular mob under certain conditions.",where:"Generated structures",hardness:"5",tool:"Any",renewable:"No",notes:"Cannot normally be obtained in Survival."},
+
+{name:"Diamond Ore",type:"block",category:"Ores",icon:"💎",desc:"A rare Overworld ore that can provide diamonds.",where:"Deep underground",hardness:"3",tool:"Iron or better Pickaxe",renewable:"No",notes:"Fortune can increase diamond drops."},
+
+{name:"Emerald Ore",type:"block",category:"Ores",icon:"💚",desc:"A rare ore most strongly associated with mountain biomes.",where:"Mountain biomes",hardness:"3",tool:"Iron or better Pickaxe",renewable:"No",notes:"Used primarily for trading and emerald blocks."},
+
+{name:"Gold Ore",type:"block",category:"Ores",icon:"🟨",desc:"An Overworld ore that provides raw gold.",where:"Overworld underground",hardness:"3",tool:"Iron or better Pickaxe",renewable:"No",notes:"Can be smelted into gold ingots."},
+
+{name:"Iron Ore",type:"block",category:"Ores",icon:"⬜",desc:"A common Overworld ore that provides raw iron.",where:"Overworld underground",hardness:"3",tool:"Stone or better Pickaxe",renewable:"No",notes:"Iron is used in many utility recipes."},
+
+{name:"Copper Ore",type:"block",category:"Ores",icon:"🟧",desc:"An Overworld ore that provides raw copper.",where:"Overworld underground",hardness:"3",tool:"Stone or better Pickaxe",renewable:"No",notes:"Copper has many decorative and utility uses."},
+
+{name:"Coal Ore",type:"block",category:"Ores",icon:"⚫",desc:"A common ore that provides coal.",where:"Overworld underground",hardness:"3",tool:"Wooden or better Pickaxe",renewable:"No",notes:"Coal is a common fuel and torch ingredient."},
+
+{name:"Lapis Lazuli Ore",type:"block",category:"Ores",icon:"🔵",desc:"An ore that provides lapis lazuli.",where:"Overworld underground",hardness:"3",tool:"Stone or better Pickaxe",renewable:"No",notes:"Lapis is used for enchanting and blue dye."},
+
+{name:"Redstone Ore",type:"block",category:"Ores",icon:"🔴",desc:"An ore that produces redstone dust and emits light when interacted with.",where:"Deep underground",hardness:"3",tool:"Iron or better Pickaxe",renewable:"No",notes:"Essential for redstone engineering."},
+
+/* ===================== MOBS ===================== */
+
+{name:"Allay",type:"mob",category:"Passive",icon:"🧚",desc:"A small flying helper that can collect dropped items matching an item it is holding.",where:"Pillager Outposts and Woodland Mansions",health:"20 HP",behavior:"Passive",drops:"None",notes:"Can dance near a jukebox and duplicate with an amethyst shard."},
+
+{name:"Axolotl",type:"mob",category:"Aquatic",icon:"🦎",desc:"A small aquatic mob that can help players fight underwater hostile mobs.",where:"Lush Caves",health:"14 HP",behavior:"Passive",drops:"None",notes:"Can play dead when hurt."},
+
+{name:"Bat",type:"mob",category:"Passive",icon:"🦇",desc:"A flying cave-dwelling ambient mob.",where:"Dark caves",health:"6 HP",behavior:"Passive",drops:"None",notes:"Primarily an ambient mob."},
+
+{name:"Bee",type:"mob",category:"Neutral",icon:"🐝",desc:"A flying pollinator that lives around bee nests and hives.",where:"Flower forests and other Overworld biomes",health:"10 HP",behavior:"Neutral",drops:"None",notes:"Bees can pollinate flowers and produce honey."},
+
+{name:"Camel",type:"mob",category:"Passive",icon:"🐪",desc:"A rideable desert animal with a special dash ability.",where:"Desert villages",health:"32 HP",behavior:"Passive",drops:"None",notes:"Two players can ride a camel."},
+
+{name:"Cat",type:"mob",category:"Passive",icon:"🐈",desc:"A tameable animal with multiple coat variants.",where:"Villages and Swamp Huts",health:"10 HP",behavior:"Passive",drops:"String",notes:"Tamed cats can scare certain hostile mobs."},
+
+{name:"Chicken",type:"mob",category:"Passive",icon:"🐔",desc:"A common farm animal that lays eggs.",where:"Overworld",health:"4 HP",behavior:"Passive",drops:"Feathers, raw chicken",notes:"Can be bred with seeds."},
+
+{name:"Cow",type:"mob",category:"Passive",icon:"🐄",desc:"A common farm animal that provides beef and leather.",where:"Overworld",health:"10 HP",behavior:"Passive",drops:"Leather, raw beef",notes:"Can be milked with a bucket."},
+
+{name:"Donkey",type:"mob",category:"Passive",icon:"🫏",desc:"A rideable equine that can carry a chest.",where:"Plains and savannas",health:"15–30 HP",behavior:"Passive",drops:"Leather",notes:"Can be equipped with a chest."},
+
+{name:"Fox",type:"mob",category:"Passive",icon:"🦊",desc:"A fast nocturnal animal that can pick up certain items.",where:"Taiga biomes",health:"10 HP",behavior:"Passive",drops:"None",notes:"Foxes can be bred using sweet berries."},
+
+{name:"Frog",type:"mob",category:"Passive",icon:"🐸",desc:"An amphibious mob that can eat small slimes and magma cubes.",where:"Swamps and Mangrove Swamps",health:"10 HP",behavior:"Passive",drops:"None",notes:"Different frog variants are tied to the biome where tadpoles grow."},
+
+{name:"Goat",type:"mob",category:"Neutral",icon:"🐐",desc:"A mountain animal capable of jumping high and ramming entities.",where:"Mountain biomes",health:"10 HP",behavior:"Neutral",drops:"None",notes:"Can occasionally drop goat horns when ramming suitable blocks."},
+
+{name:"Horse",type:"mob",category:"Passive",icon:"🐎",desc:"A rideable animal with variable speed, health and jump strength.",where:"Plains and savannas",health:"15–30 HP",behavior:"Passive",drops:"Leather",notes:"Can wear horse armor."},
+
+{name:"Iron Golem",type:"mob",category:"Neutral",icon:"🗿",desc:"A powerful protector associated with villages.",where:"Villages / player-built",health:"100 HP",behavior:"Neutral",drops:"Iron, poppies",notes:"Can be constructed by players."},
+
+{name:"Mooshroom",type:"mob",category:"Passive",icon:"🍄",desc:"A mushroom-covered cow found on rare mushroom islands.",where:"Mushroom Fields",health:"10 HP",behavior:"Passive",drops:"Leather, beef",notes:"Can be milked with bowls for mushroom stew."},
+
+{name:"Ocelot",type:"mob",category:"Passive",icon:"🐆",desc:"A shy jungle animal that cannot be fully tamed like a cat.",where:"Jungles",health:"10 HP",behavior:"Passive",drops:"None",notes:"Can be made to trust the player using food."},
+
+{name:"Panda",type:"mob",category:"Passive",icon:"🐼",desc:"A bamboo-eating animal with several personality types.",where:"Jungles",health:"20 HP",behavior:"Passive",drops:"None",notes:"Can be bred using bamboo."},
+
+{name:"Parrot",type:"mob",category:"Passive",icon:"🦜",desc:"A tameable jungle bird that can imitate nearby hostile mob sounds.",where:"Jungles",health:"6 HP",behavior:"Passive",drops:"None",notes:"Can sit on the player's shoulder."},
+
+{name:"Pig",type:"mob",category:"Passive",icon:"🐷",desc:"A common farm animal that provides pork.",where:"Overworld",health:"10 HP",behavior:"Passive",drops:"Raw porkchop",notes:"Can be ridden with a saddle and controlled using a carrot on a stick."},
+
+{name:"Rabbit",type:"mob",category:"Passive",icon:"🐇",desc:"A small animal with multiple variants.",where:"Various Overworld biomes",health:"3 HP",behavior:"Passive",drops:"Rabbit hide, rabbit",notes:"Some variants are biome-specific."},
+
+{name:"Sheep",type:"mob",category:"Passive",icon:"🐑",desc:"A common farm animal that provides wool and mutton.",where:"Overworld",health:"8 HP",behavior:"Passive",drops:"Wool, mutton",notes:"Can be sheared without killing it."},
+
+{name:"Sniffer",type:"mob",category:"Passive",icon:"🦖",desc:"An ancient mob that can sniff out certain ancient plants.",where:"Obtained by hatching Sniffer Eggs",health:"14 HP",behavior:"Passive",drops:"None",notes:"Can dig up seeds for torchflowers and pitcher plants."},
+
+{name:"Turtle",type:"mob",category:"Passive",icon:"🐢",desc:"An aquatic animal that returns to its home beach to lay eggs.",where:"Beaches",health:"30 HP",behavior:"Passive",drops:"Seagrass",notes:"Breeding produces turtle eggs."},
+
+{name:"Wolf",type:"mob",category:"Neutral",icon:"🐺",desc:"A canine that can be tamed and become a loyal companion.",where:"Taiga and other biomes",health:"40 HP",behavior:"Neutral",drops:"None",notes:"Tamed wolves can defend their owner."},
+
+{name:"Dolphin",type:"mob",category:"Aquatic",icon:"🐬",desc:"A fast aquatic mob that can grant Dolphin's Grace to nearby players.",where:"Oceans",health:"10 HP",behavior:"Neutral",drops:"Cod",notes:"Can lead players toward nearby structures after being fed."},
+
+{name:"Glow Squid",type:"mob",category:"Aquatic",icon:"🦑",desc:"An aquatic squid variant that produces glowing ink.",where:"Dark underwater areas",health:"10 HP",behavior:"Passive",drops:"Glow ink sacs",notes:"Its glow does not illuminate the surroundings."},
+
+{name:"Squid",type:"mob",category:"Aquatic",icon:"🦑",desc:"A common aquatic mob that drops ink sacs.",where:"Water",health:"10 HP",behavior:"Passive",drops:"Ink sacs",notes:"Can spawn in rivers and oceans."},
+
+{name:"Cod",type:"mob",category:"Aquatic",icon:"🐟",desc:"A common fish found in many ocean environments.",where:"Oceans",health:"3 HP",behavior:"Passive",drops:"Raw cod",notes:"Can be caught with fishing."},
+
+{name:"Salmon",type:"mob",category:"Aquatic",icon:"🐟",desc:"A fish that commonly inhabits colder and river environments.",where:"Oceans and rivers",health:"3 HP",behavior:"Passive",drops:"Raw salmon",notes:"Can spawn in groups."},
+
+{name:"Tropical Fish",type:"mob",category:"Aquatic",icon:"🐠",desc:"A colorful fish with many possible appearance patterns.",where:"Warm oceans",health:"3 HP",behavior:"Passive",drops:"Tropical fish",notes:"There are many visual variants."},
+
+{name:"Pufferfish",type:"mob",category:"Aquatic",icon:"🐡",desc:"A fish that inflates when threatened.",where:"Warm oceans",health:"3 HP",behavior:"Passive",drops:"Pufferfish",notes:"Contact with an inflated pufferfish can poison entities."},
+
+{name:"Creeper",type:"mob",category:"Hostile",icon:"💥",desc:"A famous hostile mob that approaches players and explodes.",where:"Overworld",health:"20 HP",behavior:"Hostile",drops:"Gunpowder",notes:"Charged creepers can be created by lightning."},
+
+{name:"Zombie",type:"mob",category:"Hostile",icon:"🧟",desc:"A common undead hostile mob.",where:"Overworld",health:"20 HP",behavior:"Hostile",drops:"Rotten flesh",notes:"Can sometimes spawn with equipment."},
+
+{name:"Skeleton",type:"mob",category:"Hostile",icon:"💀",desc:"An undead ranged hostile mob that attacks with a bow.",where:"Overworld",health:"20 HP",behavior:"Hostile",drops:"Bones, arrows",notes:"Can spawn with bows."},
+
+{name:"Spider",type:"mob",category:"Neutral",icon:"🕷",desc:"A climbing mob that becomes hostile under low-light conditions.",where:"Overworld",health:"16 HP",behavior:"Neutral",drops:"String, spider eye",notes:"Can climb walls."},
+
+{name:"Cave Spider",type:"mob",category:"Hostile",icon:"🕷",desc:"A smaller spider variant capable of inflicting poison.",where:"Mineshafts",health:"12 HP",behavior:"Hostile",drops:"String, spider eye",notes:"Smaller than normal spiders."},
+
+{name:"Creeper",type:"mob",category:"Hostile",icon:"💥",desc:"A hostile mob known for its explosive attack.",where:"Overworld",health:"20 HP",behavior:"Hostile",drops:"Gunpowder",notes:"Keep your distance."},
+
+{name:"Enderman",type:"mob",category:"Neutral",icon:"👁",desc:"A tall teleporting mob that becomes hostile when looked at or attacked.",where:"Overworld, Nether and End",health:"40 HP",behavior:"Neutral",drops:"Ender pearl",notes:"Water damages Endermen."},
+
+{name:"Endermite",type:"mob",category:"Hostile",icon:"🪱",desc:"A small hostile creature that can appear after using an Ender Pearl.",where:"End",health:"8 HP",behavior:"Hostile",drops:"None",notes:"Has a limited lifetime when naturally spawned by an Ender Pearl."},
+
+{name:"Guardian",type:"mob",category:"Hostile",icon:"🐡",desc:"An aquatic hostile mob that attacks using a ranged beam and defensive spikes.",where:"Ocean Monuments",health:"30 HP",behavior:"Hostile",drops:"Prismarine-related items",notes:"Works especially well in underwater environments."},
+
+{name:"Elder Guardian",type:"mob",category:"Hostile",icon:"👁",desc:"A stronger guardian found in ocean monuments.",where:"Ocean Monuments",health:"80 HP",behavior:"Hostile",drops:"Prismarine-related items",notes:"Can inflict Mining Fatigue on nearby players."},
+
+{name:"Drowned",type:"mob",category:"Hostile",icon:"🧟",desc:"An aquatic zombie variant.",where:"Oceans and rivers",health:"20 HP",behavior:"Hostile",drops:"Rotten flesh and other items",notes:"Some can spawn with tridents."},
+
+{name:"Husk",type:"mob",category:"Hostile",icon:"🏜",desc:"A desert zombie variant that does not burn in sunlight like normal zombies.",where:"Deserts",health:"20 HP",behavior:"Hostile",drops:"Rotten flesh",notes:"Its attacks can inflict Hunger."},
+
+{name:"Stray",type:"mob",category:"Hostile",icon:"🏹",desc:"A cold-biome skeleton variant that uses arrows of Slowness.",where:"Snowy biomes",health:"20 HP",behavior:"Hostile",drops:"Bones, arrows",notes:"A ranged undead mob."},
+
+{name:"Slime",type:"mob",category:"Hostile",icon:"🟢",desc:"A bouncing hostile mob that splits into smaller slimes.",where:"Swamps and slime chunks",health:"Variable",behavior:"Hostile",drops:"Slimeballs",notes:"Large slimes split into smaller versions."},
+
+{name:"Magma Cube",type:"mob",category:"Hostile",icon:"🟥",desc:"A Nether counterpart to the slime that jumps and splits.",where:"Nether",health:"Variable",behavior:"Hostile",drops:"Magma cream",notes:"Smaller magma cubes can remain dangerous."},
+
+{name:"Ghast",type:"mob",category:"Hostile",icon:"👻",desc:"A large flying Nether mob that fires explosive projectiles.",where:"Nether",health:"10 HP",behavior:"Hostile",drops:"Ghast tears, gunpowder",notes:"Its fireballs can be deflected."},
+
+{name:"Blaze",type:"mob",category:"Hostile",icon:"🔥",desc:"A floating Nether mob that attacks with fire.",where:"Nether Fortresses",health:"20 HP",behavior:"Hostile",drops:"Blaze rods",notes:"Blaze rods are important for brewing and End progression."},
+
+{name:"Wither Skeleton",type:"mob",category:"Hostile",icon:"☠",desc:"A tall Nether skeleton variant that uses melee attacks.",where:"Nether Fortresses",health:"20 HP",behavior:"Hostile",drops:"Bones, coal, rare skull",notes:"Can inflict the Wither effect."},
+
+{name:"Piglin",type:"mob",category:"Neutral",icon:"🐷",desc:"A Nether-dwelling humanoid that values gold.",where:"Nether",health:"16 HP",behavior:"Neutral",drops:"Various",notes:"Piglins become hostile when players open certain containers nearby without appropriate protection."},
+
+{name:"Piglin Brute",type:"mob",category:"Hostile",icon:"🪓",desc:"A heavily armed Piglin variant that guards bastions.",where:"Bastion Remnants",health:"50 HP",behavior:"Hostile",drops:"Gold-related items",notes:"Does not become neutral simply because a player wears gold."},
+
+{name:"Hoglin",type:"mob",category:"Hostile",icon:"🐗",desc:"A large Nether animal that attacks players and can be hunted for food.",where:"Crimson Forests",health:"40 HP",behavior:"Hostile",drops:"Raw porkchops, leather",notes:"Hoglins are scared by warped fungi."},
+
+{name:"Zoglin",type:"mob",category:"Hostile",icon:"🧟",desc:"A zombified Hoglin that is hostile to most nearby entities.",where:"Created when Hoglins remain in the Overworld",health:"40 HP",behavior:"Hostile",drops:"Rotten flesh",notes:"Zoglins are generally aggressive."},
+
+{name:"Shulker",type:"mob",category:"Hostile",icon:"🟪",desc:"A box-like hostile mob that fires levitating projectiles.",where:"End Cities",health:"30 HP",behavior:"Hostile",drops:"Shulker shells",notes:"Shulker shells are used to craft shulker boxes."},
+
+{name:"Silverfish",type:"mob",category:"Hostile",icon:"🐛",desc:"A small hostile arthropod often associated with strongholds.",where:"Strongholds and infested blocks",health:"8 HP",behavior:"Hostile",drops:"None",notes:"Can emerge from infested blocks."},
+
+{name:"Vex",type:"mob",category:"Hostile",icon:"👻",desc:"A small flying hostile mob summoned by Evokers.",where:"Woodland Mansions / raids",health:"14 HP",behavior:"Hostile",drops:"None",notes:"Can pass through many blocks."},
+
+{name:"Vindicator",type:"mob",category:"Hostile",icon:"🪓",desc:"An Illager that fights using an axe.",where:"Woodland Mansions and raids",health:"24 HP",behavior:"Hostile",drops:"Emeralds and other items",notes:"Dangerous in close combat."},
+
+{name:"Evoker",type:"mob",category:"Hostile",icon:"🧙",desc:"A spellcasting Illager capable of summoning Vexes and fangs.",where:"Woodland Mansions and raids",health:"24 HP",behavior:"Hostile",drops:"Totem of Undying",notes:"One of the main sources of Totems of Undying."},
+
+{name:"Pillager",type:"mob",category:"Hostile",icon:"🏹",desc:"An Illager armed with a crossbow.",where:"Pillager Outposts and raids",health:"24 HP",behavior:"Hostile",drops:"Emeralds and crossbows",notes:"Can lead patrols."},
+
+{name:"Witch",type:"mob",category:"Hostile",icon:"🧙‍♀️",desc:"A hostile potion-using mob that can attack from range.",where:"Swamps, raids and other locations",health:"26 HP",behavior:"Hostile",drops:"Various",notes:"Can drink potions to help itself."},
+
+{name:"Phantom",type:"mob",category:"Hostile",icon:"🦇",desc:"A flying undead mob that hunts players who have not slept for several in-game days.",where:"Overworld night sky",health:"20 HP",behavior:"Hostile",drops:"Phantom membrane",notes:"Membranes can repair Elytra and brew Slow Falling."},
+
+{name:"Warden",type:"mob",category:"Hostile",icon:"👹",desc:"A powerful blind mob that detects vibrations and can deal enormous damage.",where:"Deep Dark",health:"500 HP",behavior:"Hostile",drops:"Sculk catalyst",notes:"It relies heavily on sound and vibration detection."},
+
+{name:"Wither",type:"mob",category:"Hostile",icon:"💀",desc:"A powerful undead boss summoned by players.",where:"Player-summoned",health:"600 HP",behavior:"Hostile Boss",drops:"Nether Star",notes:"Its Nether Star is used to craft a beacon."},
+
+{name:"Ender Dragon",type:"mob",category:"Hostile",icon:"🐉",desc:"The major boss of the End and one of Minecraft's most iconic encounters.",where:"The End",health:"200 HP",behavior:"Hostile Boss",drops:"Dragon Egg, experience",notes:"Defeating it allows access to End gateways and later respawning is possible."},
+
+{name:"Nautilus",type:"mob",category:"Aquatic",icon:"🐚",desc:"A rideable aquatic mob introduced with Mounts of Mayhem.",where:"Ocean environments",health:"Unknown/edition dependent",behavior:"Neutral",drops:"Various",notes:"Can be equipped with Nautilus Armor and ridden underwater."},
+
+{name:"Zombie Nautilus",type:"mob",category:"Aquatic",icon:"🐚",desc:"A zombified Nautilus associated with underwater mounted combat.",where:"Ocean environments",health:"Unknown/edition dependent",behavior:"Neutral",drops:"Various",notes:"Can be ridden by Drowned."},
+
+{name:"Camel Husk",type:"mob",category:"Passive",icon:"🐪",desc:"A desert-dwelling undead camel that can appear with hostile riders.",where:"Deserts",health:"Varies",behavior:"Passive",drops:"Various",notes:"Introduced in Mounts of Mayhem."},
+
+{name:"Parched",type:"mob",category:"Hostile",icon:"🏜",desc:"A desert skeleton variant introduced with Mounts of Mayhem.",where:"Deserts",health:"20 HP",behavior:"Hostile",drops:"Bones, arrows",notes:"Uses ranged attacks and can appear riding a Camel Husk."},
+
+{name:"Copper Golem",type:"mob",category:"Passive",icon:"🤖",desc:"A mechanical helper introduced in The Copper Age that interacts with copper chests.",where:"Crafted",health:"12 HP",behavior:"Passive",drops:"Copper-related items",notes:"It oxidizes over time and can eventually become a Copper Golem Statue."}
+
+];
 
 /* =========================================================
-   TEMPORARY UI MESSAGE
+   STATE
 ========================================================= */
 
-function temporaryMessage(text) {
-    const message = document.createElement("div");
+const STORAGE = "blockatlas_progress_v2";
 
-    message.textContent = text;
+let discovered = JSON.parse(localStorage.getItem(STORAGE + "_discovered") || "[]");
+let favorites = JSON.parse(localStorage.getItem(STORAGE + "_favorites") || "[]");
 
-    Object.assign(message.style, {
-        position: "fixed",
-        bottom: "25px",
-        left: "50%",
-        transform: "translateX(-50%)",
-        background: "#201d18",
-        color: "#f0c86c",
-        border: "1px solid #d6a84f",
-        padding: "12px 20px",
-        borderRadius: "5px",
-        zIndex: "9999",
-        boxShadow: "0 8px 30px rgba(0,0,0,.4)"
-    });
-
-    document.body.appendChild(message);
-
-    setTimeout(() => {
-        message.remove();
-    }, 1800);
-}
+let currentFilter = "all";
+let currentCategory = null;
+let currentMobType = null;
+let undiscoveredMode = false;
 
 /* =========================================================
-   HP SYSTEM
+   ELEMENTS
 ========================================================= */
 
-function updateHP() {
-    const max = Math.max(1, Number($("maxHP").value) || 1);
-    let current = Number($("currentHP").value) || 0;
-
-    current = Math.max(0, Math.min(current, max));
-
-    $("currentHP").value = current;
-
-    const percent = (current / max) * 100;
-    $("hpFill").style.width = percent + "%";
-
-    if (percent <= 25) {
-        $("hpFill").style.background = "var(--red)";
-    } else if (percent <= 50) {
-        $("hpFill").style.background = "#d99a48";
-    } else {
-        $("hpFill").style.background = "var(--green)";
-    }
-
-    let status = "Healthy";
-
-    if (current <= 0) {
-        status = "⚠ Unconscious";
-    } else if (percent <= 25) {
-        status = "Badly Wounded";
-    } else if (percent <= 50) {
-        status = "Wounded";
-    }
-
-    $("hpStatus").textContent = status;
-}
-
-function changeHP(direction) {
-    const amount = Math.max(0, Number($("hpAmount").value) || 0);
-    const current = Number($("currentHP").value) || 0;
-    const max = Number($("maxHP").value) || 1;
-
-    $("currentHP").value =
-        Math.max(0, Math.min(max, current + amount * direction));
-
-    updateHP();
-    saveCharacter();
-
-    if (direction < 0) {
-        addLog(`Took ${amount} damage.`);
-    } else {
-        addLog(`Recovered ${amount} HP.`);
-    }
-}
+const cards = document.getElementById("cards");
+const search = document.getElementById("search");
+const sort = document.getElementById("sort");
 
 /* =========================================================
-   WEAPONS
+   FILTERING
 ========================================================= */
 
-function addWeapon(name = "", attack = "", damage = "", range = "") {
-    const row = document.createElement("tr");
+function getFilteredEntries(){
 
-    row.innerHTML = `
-        <td><input placeholder="Weapon" value="${escapeHTML(name)}"></td>
-        <td><input placeholder="+5" value="${escapeHTML(attack)}"></td>
-        <td><input placeholder="1d8 slashing" value="${escapeHTML(damage)}"></td>
-        <td><input placeholder="5 ft." value="${escapeHTML(range)}"></td>
-        <td>
-            <button class="remove-btn" onclick="this.closest('tr').remove(); saveCharacter();">×</button>
-        </td>
-    `;
+    const query = search.value.trim().toLowerCase();
 
-    $("weaponTable").appendChild(row);
+    let result = entries.filter(entry => {
 
-    row.querySelectorAll("input").forEach(input => {
-        input.addEventListener("input", () => saveCharacter());
-    });
-}
+        if(currentFilter === "block" && entry.type !== "block")
+            return false;
 
-function escapeHTML(value) {
-    return String(value)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#039;");
-}
+        if(currentFilter === "mob" && entry.type !== "mob")
+            return false;
 
-/* =========================================================
-   LISTS
-========================================================= */
+        if(currentFilter === "favorite" && !favorites.includes(entry.name))
+            return false;
 
-function addListItem(containerID, value = "") {
-    const container = $(containerID);
+        if(currentFilter === "discovered" && !discovered.includes(entry.name))
+            return false;
 
-    const row = document.createElement("div");
-    row.className = "list-row";
+        if(currentCategory && entry.category !== currentCategory)
+            return false;
 
-    row.innerHTML = `
-        <input value="${escapeHTML(value)}"
-               placeholder="${containerID === "featList" ? "Feature or feat" : "Item"}">
-        <button class="btn danger" onclick="this.parentElement.remove(); saveCharacter();">×</button>
-    `;
+        if(currentMobType && entry.type === "mob" && entry.category !== currentMobType)
+            return false;
 
-    container.appendChild(row);
+        if(undiscoveredMode && discovered.includes(entry.name))
+            return false;
 
-    row.querySelector("input").addEventListener("input", () => saveCharacter());
-}
+        if(query){
 
-function getListItems(containerID) {
-    return [...$(containerID).querySelectorAll("input")]
-        .map(input => input.value)
-        .filter(value => value.trim() !== "");
-}
+            const text = [
+                entry.name,
+                entry.type,
+                entry.category,
+                entry.desc,
+                entry.where,
+                entry.tool,
+                entry.behavior,
+                entry.notes,
+                entry.drops
+            ].join(" ").toLowerCase();
 
-/* =========================================================
-   DICE SYSTEM
-========================================================= */
-
-function rollDice(sides) {
-    const result = Math.floor(Math.random() * sides) + 1;
-
-    let special = "";
-
-    if (sides === 20 && result === 20) {
-        special = " — CRITICAL HIT!";
-    } else if (sides === 20 && result === 1) {
-        special = " — CRITICAL FAIL!";
-    }
-
-    $("diceResult").textContent = result;
-    $("diceDetail").textContent = `1d${sides}${special}`;
-
-    addDiceHistory(`1d${sides}`, result, special);
-}
-
-function customRoll() {
-    const count = Math.max(1, Math.min(100, Number($("diceCount").value) || 1));
-    const sides = Number($("diceSides").value);
-
-    const rolls = [];
-
-    for (let i = 0; i < count; i++) {
-        rolls.push(Math.floor(Math.random() * sides) + 1);
-    }
-
-    const total = rolls.reduce((a, b) => a + b, 0);
-
-    $("diceResult").textContent = total;
-    $("diceDetail").textContent =
-        `${count}d${sides} → [${rolls.join(", ")}]`;
-
-    addDiceHistory(`${count}d${sides}`, total, "");
-}
-
-function rollD20WithModifier() {
-    const roll = Math.floor(Math.random() * 20) + 1;
-    const modifier = Number($("profBonus").value) || 0;
-    const total = roll + modifier;
-
-    let special = "";
-
-    if (roll === 20) {
-        special = " — CRITICAL HIT!";
-    } else if (roll === 1) {
-        special = " — CRITICAL FAIL!";
-    }
-
-    $("diceResult").textContent = total;
-    $("diceDetail").textContent =
-        `d20 (${roll}) + ${modifier}${special}`;
-
-    addDiceHistory(`d20 + ${modifier}`, total, special);
-}
-
-function addDiceHistory(expression, result, special) {
-    diceHistory.unshift({
-        expression,
-        result,
-        special,
-        time: new Date().toLocaleTimeString()
-    });
-
-    diceHistory = diceHistory.slice(0, 30);
-
-    renderDiceHistory();
-    saveCharacter();
-}
-
-function renderDiceHistory() {
-    const container = $("diceHistory");
-
-    if (!diceHistory.length) {
-        container.innerHTML = `<div class="empty">No rolls yet.</div>`;
-        return;
-    }
-
-    container.innerHTML = diceHistory.map(item => {
-        let className = "";
-
-        if (item.special.includes("CRITICAL HIT")) {
-            className = "crit";
+            if(!text.includes(query))
+                return false;
         }
 
-        if (item.special.includes("CRITICAL FAIL")) {
-            className = "fail";
+        return true;
+    });
+
+    result.sort((a,b)=>{
+
+        if(sort.value === "name")
+            return a.name.localeCompare(b.name);
+
+        if(sort.value === "nameDesc")
+            return b.name.localeCompare(a.name);
+
+        if(sort.value === "category")
+            return a.category.localeCompare(b.category) ||
+                   a.name.localeCompare(b.name);
+
+        if(sort.value === "discovered"){
+            const ad = discovered.includes(a.name) ? 1 : 0;
+            const bd = discovered.includes(b.name) ? 1 : 0;
+            return ad - bd || a.name.localeCompare(b.name);
         }
 
-        return `
-            <div class="history-item ${className}">
-                <strong>${escapeHTML(item.expression)}</strong>
-                → ${item.result}
-                ${escapeHTML(item.special || "")}
-                <span style="float:right">${escapeHTML(item.time)}</span>
+        return 0;
+    });
+
+    return result;
+}
+
+/* =========================================================
+   RENDER
+========================================================= */
+
+function render(){
+
+    const result = getFilteredEntries();
+
+    cards.innerHTML = "";
+
+    if(!result.length){
+
+        cards.innerHTML = `
+            <div class="empty" style="grid-column:1/-1">
+                <div class="empty-icon">🔎</div>
+                <strong>No entries found</strong>
+                <p>Try another search or remove a filter.</p>
             </div>
         `;
-    }).join("");
+
+    }else{
+
+        result.forEach(entry=>{
+            cards.appendChild(createCard(entry));
+        });
+    }
+
+    document.getElementById("resultsCount").textContent =
+        `${result.length} entr${result.length === 1 ? "y" : "ies"}`;
+
+    updateDashboard();
 }
 
 /* =========================================================
-   CAMPFIRE / LONG REST
+   CARD
 ========================================================= */
 
-function longRest() {
-    const maxHP = Number($("maxHP").value) || 1;
+function createCard(entry){
 
-    $("currentHP").value = maxHP;
-    $("tempHP").value = 0;
+    const card = document.createElement("article");
 
-    document.querySelectorAll(".death-success").forEach(box => {
-        box.checked = false;
-    });
+    const isDiscovered = discovered.includes(entry.name);
+    const isFavorite = favorites.includes(entry.name);
 
-    addLog("🔥 Took a long rest. HP restored and temporary HP cleared.");
+    card.className =
+        "card" +
+        (isFavorite ? " favorite" : "") +
+        (isDiscovered ? " discovered" : "");
 
-    updateHP();
-    saveCharacter();
+    let tags = "";
 
-    temporaryMessage("🔥 The party rests by the campfire.");
+    if(entry.type === "block"){
+        tags += `<span class="tag green">BLOCK</span>`;
+        tags += `<span class="tag">${entry.category}</span>`;
+    }else{
+        tags += `<span class="tag blue">MOB</span>`;
+        tags += `<span class="tag ${entry.category === "Hostile" ? "red" : ""}">${entry.category}</span>`;
+    }
+
+    if(isDiscovered){
+        card.innerHTML += `<div class="discovered-badge">✓ DISCOVERED</div>`;
+    }
+
+    card.innerHTML += `
+        <div class="card-top">
+
+            <div class="icon">${entry.icon}</div>
+
+            <div class="card-title">
+                <h3>${escapeHTML(entry.name)}</h3>
+                <div class="type">${entry.type === "block" ? "Block" : "Mob"}</div>
+            </div>
+
+            <button
+                class="star ${isFavorite ? "on" : ""}"
+                onclick="toggleFavorite('${safe(entry.name)}'); event.stopPropagation();"
+                title="Favorite"
+            >★</button>
+
+        </div>
+
+        <div class="description">
+            ${escapeHTML(entry.desc)}
+        </div>
+
+        <div class="tags">
+            ${tags}
+        </div>
+
+        <div class="card-actions">
+
+            <button onclick="openEntry('${safe(entry.name)}')">
+                View Details
+            </button>
+
+            <button onclick="toggleDiscovered('${safe(entry.name)}')">
+                ${isDiscovered ? "✓ Collected" : "Mark Found"}
+            </button>
+
+        </div>
+    `;
+
+    return card;
 }
 
 /* =========================================================
-   ADVENTURE LOG
+   DETAILS
 ========================================================= */
 
-function addLog(message) {
-    adventureLog.unshift({
-        message,
-        time: new Date().toLocaleString()
-    });
+function openEntry(name){
 
-    adventureLog = adventureLog.slice(0, 50);
+    const entry = entries.find(e=>e.name === name);
 
-    renderAdventureLog();
+    if(!entry) return;
 
-    localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({
-            ...getCurrentData(),
-            adventureLog
-        })
-    );
+    document.getElementById("modalTitle").textContent = entry.name;
+
+    let detailHTML = `
+
+        <div class="detail-hero">
+
+            <div class="detail-icon">${entry.icon}</div>
+
+            <div>
+                <h3>${escapeHTML(entry.name)}</h3>
+
+                <div class="tags">
+                    <span class="tag ${entry.type === "mob" ? "blue" : "green"}">
+                        ${entry.type.toUpperCase()}
+                    </span>
+                    <span class="tag">${escapeHTML(entry.category)}</span>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="detail-section">
+
+            <h4>Overview</h4>
+
+            <p style="line-height:1.65;color:#c5ccc2">
+                ${escapeHTML(entry.desc)}
+            </p>
+
+        </div>
+
+        <div class="detail-section">
+
+            <h4>Quick Facts</h4>
+
+            <div class="detail-grid">
+
+                <div class="detail-item">
+                    <small>Where</small>
+                    <strong>${escapeHTML(entry.where || "—")}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <small>${entry.type === "block" ? "Hardness" : "Health"}</small>
+                    <strong>${escapeHTML(entry.hardness || entry.health || "—")}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <small>${entry.type === "block" ? "Tool" : "Behavior"}</small>
+                    <strong>${escapeHTML(entry.tool || entry.behavior || "—")}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <small>${entry.type === "block" ? "Renewable" : "Drops"}</small>
+                    <strong>${escapeHTML(entry.renewable || entry.drops || "—")}</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="detail-section">
+
+            <h4>Field Notes</h4>
+
+            <div class="detail-item">
+                ${escapeHTML(entry.notes || "No additional notes.")}
+            </div>
+
+        </div>
+
+        <div class="card-actions">
+
+            <button onclick="toggleDiscovered('${safe(entry.name)}'); openEntry('${safe(entry.name)}');">
+                ${discovered.includes(entry.name)
+                    ? "✓ Mark Undiscovered"
+                    : "✓ Mark Discovered"}
+            </button>
+
+            <button onclick="toggleFavorite('${safe(entry.name)}'); openEntry('${safe(entry.name)}');">
+                ${favorites.includes(entry.name)
+                    ? "★ Remove Favorite"
+                    : "★ Add Favorite"}
+            </button>
+
+        </div>
+    `;
+
+    document.getElementById("modalBody").innerHTML = detailHTML;
+
+    document.getElementById("overlay").classList.add("show");
 }
 
-function getCurrentData() {
-    const fields = {};
-
-    [
-        "characterName",
-        "className",
-        "race",
-        "level",
-        "background",
-        "alignment",
-        "currentHP",
-        "maxHP",
-        "tempHP",
-        "hitDice",
-        "armorClass",
-        "initiative",
-        "speed",
-        "profBonus",
-        "notes",
-        "currencyPP",
-        "currencyGP",
-        "currencySP",
-        "currencyCP"
-    ].forEach(id => {
-        fields[id] = $(id).value;
-    });
-
-    return {
-        fields,
-        diceHistory,
-        adventureLog
-    };
+function closeModal(){
+    document.getElementById("overlay").classList.remove("show");
 }
 
-function renderAdventureLog() {
-    const container = $("adventureLog");
+/* =========================================================
+   DISCOVERY SYSTEM
+========================================================= */
 
-    if (!adventureLog.length) {
-        container.innerHTML =
-            `<div class="empty">Your adventure has not yet begun.</div>`;
+function toggleDiscovered(name){
+
+    if(discovered.includes(name)){
+        discovered = discovered.filter(x=>x!==name);
+        toast("Removed from your discoveries.");
+    }else{
+        discovered.push(name);
+        toast("✓ Added to your field guide!");
+    }
+
+    localStorage.setItem(STORAGE + "_discovered",JSON.stringify(discovered));
+
+    render();
+}
+
+function toggleFavorite(name){
+
+    if(favorites.includes(name)){
+        favorites = favorites.filter(x=>x!==name);
+        toast("Removed from favorites.");
+    }else{
+        favorites.push(name);
+        toast("★ Added to favorites.");
+    }
+
+    localStorage.setItem(STORAGE + "_favorites",JSON.stringify(favorites));
+
+    render();
+}
+
+/* =========================================================
+   NAVIGATION
+========================================================= */
+
+document.querySelectorAll(".nav-button").forEach(button=>{
+
+    button.addEventListener("click",()=>{
+
+        document.querySelectorAll(".nav-button")
+            .forEach(b=>b.classList.remove("active"));
+
+        button.classList.add("active");
+
+        currentFilter = button.dataset.filter;
+        currentCategory = null;
+        currentMobType = null;
+        undiscoveredMode = false;
+
+        document.getElementById("resultsTitle").textContent =
+            button.textContent.trim().replace(/\s+/g," ");
+
+        render();
+    });
+
+});
+
+function categoryFilter(category){
+
+    currentFilter = "all";
+    currentCategory = category;
+    currentMobType = null;
+    undiscoveredMode = false;
+
+    document.querySelectorAll(".nav-button")
+        .forEach(b=>b.classList.remove("active"));
+
+    document.getElementById("resultsTitle").textContent =
+        category + " Blocks";
+
+    render();
+}
+
+function mobTypeFilter(type){
+
+    currentFilter = "mob";
+    currentCategory = null;
+    currentMobType = type;
+    undiscoveredMode = false;
+
+    document.querySelectorAll(".nav-button")
+        .forEach(b=>b.classList.remove("active"));
+
+    document.getElementById("resultsTitle").textContent =
+        type + " Mobs";
+
+    render();
+}
+
+function showUndiscovered(){
+
+    currentFilter = "all";
+    currentCategory = null;
+    currentMobType = null;
+    undiscoveredMode = true;
+
+    document.querySelectorAll(".nav-button")
+        .forEach(b=>b.classList.remove("active"));
+
+    document.getElementById("resultsTitle").textContent =
+        "Undiscovered Entries";
+
+    render();
+}
+
+/* =========================================================
+   RANDOM
+========================================================= */
+
+function randomEntry(){
+
+    const pool = getFilteredEntries();
+
+    if(!pool.length){
+        toast("There are no entries in the current filter.");
         return;
     }
 
-    container.innerHTML = adventureLog.map(entry => `
-        <div class="log-entry">
-            <div class="log-time">${escapeHTML(entry.time)}</div>
-            <div class="log-message">${escapeHTML(entry.message)}</div>
-        </div>
-    `).join("");
+    const entry = pool[Math.floor(Math.random()*pool.length)];
+
+    openEntry(entry.name);
+
+    toast("🎲 Random entry selected!");
 }
 
 /* =========================================================
-   RESET
+   DASHBOARD
 ========================================================= */
 
-function resetCharacter() {
-    const confirmed = confirm(
-        "Reset this character sheet? All saved character data will be erased."
-    );
+function updateDashboard(){
 
-    if (!confirmed) return;
+    const blocks = entries.filter(e=>e.type==="block").length;
+    const mobs = entries.filter(e=>e.type==="mob").length;
+    const total = entries.length;
+    const disc = entries.filter(e=>discovered.includes(e.name)).length;
+    const fav = entries.filter(e=>favorites.includes(e.name)).length;
 
-    localStorage.removeItem(STORAGE_KEY);
-    location.reload();
+    const percent = total
+        ? Math.round((disc/total)*100)
+        : 0;
+
+    document.getElementById("totalEntries").textContent = total;
+    document.getElementById("entryCount").textContent = total;
+
+    document.getElementById("blockCount").textContent = blocks;
+    document.getElementById("mobCount").textContent = mobs;
+
+    document.getElementById("discoveredCount").textContent = disc;
+    document.getElementById("percent").textContent = percent + "%";
+
+    document.getElementById("progressFill").style.width =
+        percent + "%";
+
+    document.getElementById("allCount").textContent = total;
+    document.getElementById("sideBlockCount").textContent = blocks;
+    document.getElementById("sideMobCount").textContent = mobs;
+    document.getElementById("favCount").textContent = fav;
+    document.getElementById("discSideCount").textContent = disc;
 }
 
 /* =========================================================
-   AUTO-SAVE
+   SEARCH / SORT
 ========================================================= */
 
-document.addEventListener("input", event => {
-    if (
-        event.target.matches("input") ||
-        event.target.matches("textarea") ||
-        event.target.matches("select")
-    ) {
-        saveCharacter();
+search.addEventListener("input",render);
+sort.addEventListener("change",render);
+
+/* =========================================================
+   KEYBOARD SHORTCUTS
+========================================================= */
+
+document.addEventListener("keydown",event=>{
+
+    if(event.key === "/" && document.activeElement !== search){
+        event.preventDefault();
+        search.focus();
+    }
+
+    if(event.key === "Escape"){
+        closeModal();
     }
 });
 
+document.getElementById("overlay").addEventListener("click",event=>{
+
+    if(event.target.id === "overlay"){
+        closeModal();
+    }
+
+});
+
 /* =========================================================
-   STARTUP
+   HELPERS
 ========================================================= */
 
-loadCharacter();
-updateHP();
+function safe(value){
+    return value.replaceAll("\\","\\\\").replaceAll("'","\\'");
+}
 
-/* Save periodically as an extra safety net. */
-setInterval(() => {
-    saveCharacter();
-}, 5000);
+function escapeHTML(value){
+
+    return String(value)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+}
+
+function toast(message){
+
+    const el = document.getElementById("toast");
+
+    el.textContent = message;
+    el.classList.add("show");
+
+    clearTimeout(window.toastTimer);
+
+    window.toastTimer = setTimeout(()=>{
+        el.classList.remove("show");
+    },1800);
+}
+
+/* =========================================================
+   START
+========================================================= */
+
+render();
 
 </script>
 
