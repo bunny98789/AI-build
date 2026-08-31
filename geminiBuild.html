@@ -3,362 +3,245 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>D&D 5e Character Sheet & Dice Roller</title>
+  <title>Minecraft Blocks & Mobs Wiki</title>
   <style>
     :root {
-      --bg-color: #0f0d13;
-      --card-bg: #1a1622;
-      --accent: #c99c42;
-      --accent-hover: #e5b34c;
-      --text: #e2d9cc;
-      --text-muted: #a39888;
-      --border: #382e44;
-      --danger: #a83232;
-      --success: #32a852;
+      --bg-dark: #121212;
+      --card-bg: #1e1e1e;
+      --accent-green: #55ff55;
+      --border-color: #333;
+      --text-main: #e0e0e0;
+      --text-muted: #aaaaaa;
+      --gold: #ffaa00;
+      --red: #ff5555;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Cinzel', 'Georgia', serif;
-      background-color: var(--bg-color);
-      color: var(--text);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
       padding: 20px;
     }
 
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
+    .container { max-width: 1200px; margin: 0 auto; }
+
+    header {
+      text-align: center;
+      padding: 20px 0;
+      border-bottom: 2px solid var(--border-color);
+      margin-bottom: 20px;
+    }
+    header h1 { color: var(--accent-green); font-size: 2.5rem; margin-bottom: 8px; }
+    header p { color: var(--text-muted); }
+
+    /* Controls & Filter Bar */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 25px;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card-bg);
+      padding: 15px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+    .search-box { flex: 1; min-width: 250px; }
+    .search-box input {
+      width: 100%;
+      padding: 10px 14px;
+      background: #0a0a0a;
+      border: 1px solid var(--border-color);
+      color: #fff;
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+    .filter-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tag-btn {
+      background: #2a2a2a;
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .tag-btn:hover, .tag-btn.active {
+      background: var(--accent-green);
+      color: #000;
+      border-color: var(--accent-green);
+    }
+
+    /* Wiki Cards Grid */
+    .wiki-grid {
       display: grid;
-      grid-template-columns: 2fr 1fr;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
       gap: 20px;
     }
-
-    @media (max-width: 900px) {
-      .container { grid-template-columns: 1fr; }
-    }
-
-    .card {
+    .wiki-card {
       background: var(--card-bg);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-color);
       border-radius: 8px;
       padding: 16px;
-      margin-bottom: 20px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s;
+    }
+    .wiki-card:hover { transform: translateY(-3px); border-color: var(--accent-green); }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .card-title { font-size: 1.25rem; color: #fff; }
+    .card-badge {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+    .badge-block { background: #2b3a42; color: #70c1b3; }
+    .badge-mob { background: #3d2b42; color: #f25f5c; }
+
+    .card-meta {
+      font-size: 0.85rem;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+    .card-desc {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin-bottom: 15px;
     }
 
-    h1, h2, h3 { color: var(--accent); margin-bottom: 12px; }
-    
-    /* Header Info */
-    .header-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 10px;
-    }
-    input, textarea, select {
-      width: 100%;
-      background: #0d0b12;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px;
-      border-radius: 4px;
-      font-size: 14px;
-    }
-    input:focus, textarea:focus { border-color: var(--accent); outline: none; }
-
-    /* Stats Grid */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 10px;
-      text-align: center;
-    }
-    .stat-box {
-      background: #0d0b12;
-      border: 1px solid var(--border);
+    .card-stats {
+      background: #141414;
       border-radius: 6px;
-      padding: 8px;
-    }
-    .stat-box input {
-      text-align: center;
-      font-size: 18px;
-      font-weight: bold;
-      color: var(--accent);
-    }
-
-    /* Combat Row */
-    .combat-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 15px;
-    }
-
-    /* HP Bar */
-    .hp-controls {
-      display: flex;
-      gap: 10px;
-      margin-top: 8px;
-    }
-    .btn {
-      background: var(--accent);
-      color: #000;
-      border: none;
       padding: 8px 12px;
-      font-weight: bold;
-      border-radius: 4px;
-      cursor: pointer;
-      transition: 0.2s;
+      font-size: 0.85rem;
     }
-    .btn:hover { background: var(--accent-hover); }
-    .btn-danger { background: var(--danger); color: #fff; }
-
-    /* Tables */
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-    th, td { border: 1px solid var(--border); padding: 8px; text-align: left; }
-    th { background: #0d0b12; color: var(--accent); }
-
-    /* Special Feature: Spells & Resources */
-    .resource-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 10px;
-    }
-    .spell-slot-group {
-      background: #0d0b12;
-      padding: 10px;
-      border-radius: 4px;
-      border: 1px solid var(--border);
-    }
-    .slots-checkboxes {
-      display: flex;
-      gap: 5px;
-      margin-top: 5px;
-    }
-    .slots-checkboxes input[type="checkbox"] {
-      width: 20px;
-      height: 20px;
-      cursor: pointer;
-      accent-color: var(--accent);
-    }
-
-    /* Dice Roller */
-    .dice-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
-    .dice-btn {
-      background: #0d0b12;
-      border: 1px solid var(--accent);
-      color: var(--accent);
-      padding: 10px;
-      font-weight: bold;
-      border-radius: 4px;
-      cursor: pointer;
-    }
-    .dice-btn:hover { background: var(--accent); color: #000; }
-    .log-box {
-      height: 180px;
-      background: #0d0b12;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 8px;
-      overflow-y: auto;
-      font-family: monospace;
-      font-size: 13px;
-    }
-    .log-entry { margin-bottom: 4px; border-bottom: 1px solid #1a1622; padding-bottom: 2px; }
-    .log-entry .total { color: var(--accent); font-weight: bold; }
+    .stat-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .stat-row:last-child { margin-bottom: 0; }
+    .stat-label { color: var(--text-muted); }
+    .stat-val { font-weight: bold; }
   </style>
 </head>
 <body>
 
 <div class="container">
-  <div>
-    <div class="card">
-      <div class="header-grid">
-        <div><label>Character Name</label><input type="text" id="name" value="Valerius"></div>
-        <div><label>Class & Level</label><input type="text" id="class" value="Paladin 5"></div>
-        <div><label>Background</label><input type="text" id="bg" value="Soldier"></div>
-        <div><label>Race</label><input type="text" id="race" value="Human"></div>
-      </div>
+  <header>
+    <h1>Minecraft Knowledge Wiki</h1>
+    <p>Comprehensive reference guide for key blocks, resources, and mobs</p>
+  </header>
+
+  <div class="controls">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Search blocks or mobs..." oninput="filterData()">
     </div>
-
-    <div class="card">
-      <h3>Attributes</h3>
-      <div class="stats-grid">
-        <div class="stat-box"><label>STR</label><input type="number" value="16"></div>
-        <div class="stat-box"><label>DEX</label><input type="number" value="10"></div>
-        <div class="stat-box"><label>CON</label><input type="number" value="14"></div>
-        <div class="stat-box"><label>INT</label><input type="number" value="8"></div>
-        <div class="stat-box"><label>WIS</label><input type="number" value="12"></div>
-        <div class="stat-box"><label>CHA</label><input type="number" value="16"></div>
-      </div>
-
-      <div class="combat-row">
-        <div><label>Armor Class (AC)</label><input type="number" value="18"></div>
-        <div><label>Initiative</label><input type="number" value="+0"></div>
-        <div><label>Speed</label><input type="text" value="30 ft"></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3>Hit Points</h3>
-      <div style="display: flex; gap: 15px; align-items: center;">
-        <div><label>Current HP</label><input type="number" id="curHp" value="44" style="font-size: 20px;"></div>
-        <div><label>Max HP</label><input type="number" id="maxHp" value="44" style="font-size: 20px;"></div>
-        <div><label>Temp HP</label><input type="number" id="tempHp" value="0" style="font-size: 20px;"></div>
-      </div>
-      <div class="hp-controls">
-        <input type="number" id="hpChange" placeholder="Amount" style="width: 100px;">
-        <button class="btn" onclick="adjustHP(1)">Heal</button>
-        <button class="btn btn-danger" onclick="adjustHP(-1)">Damage</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3>Weapons & Attacks</h3>
-      <table id="weaponTable">
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Atk Bonus</th>
-            <th>Damage/Type</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><input type="text" value="Longsword"></td>
-            <td><input type="text" value="+6"></td>
-            <td><input type="text" value="1d8+3 Slashing"></td>
-            <td><button class="btn" onclick="rollWeapon('Longsword', 6, 8, 3)">Attack</button></td>
-          </tr>
-        </tbody>
-      </table>
-      <button class="btn" onclick="addWeaponRow()" style="margin-top: 8px;">+ Add Weapon</button>
-    </div>
-
-    <div class="card">
-      <h3>Special Feature: Spell Slots & Class Resources</h3>
-      <div class="resource-grid">
-        <div class="spell-slot-group">
-          <label>1st Level Slots (4)</label>
-          <div class="slots-checkboxes">
-            <input type="checkbox" checked><input type="checkbox" checked><input type="checkbox" checked><input type="checkbox">
-          </div>
-        </div>
-        <div class="spell-slot-group">
-          <label>2nd Level Slots (2)</label>
-          <div class="slots-checkboxes">
-            <input type="checkbox" checked><input type="checkbox">
-          </div>
-        </div>
-        <div class="spell-slot-group">
-          <label>Lay on Hands Pool</label>
-          <input type="number" value="25" style="margin-top: 5px;">
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3>Feats & Features</h3>
-      <textarea rows="4" placeholder="Enter feats, traits, and racial abilities...">- Sentinel: Reaction attack when enemy hits ally.
-- Divine Smite: Extra radiant damage on melee attack.
-- Fighting Style: Defense (+1 AC).</textarea>
+    <div class="filter-tags">
+      <button class="tag-btn active" onclick="setCategory('all', this)">All</button>
+      <button class="tag-btn" onclick="setCategory('block', this)">Blocks</button>
+      <button class="tag-btn" onclick="setCategory('mob', this)">Mobs</button>
+      <button class="tag-btn" onclick="setCategory('hostile', this)">Hostile</button>
+      <button class="tag-btn" onclick="setCategory('redstone', this)">Redstone</button>
     </div>
   </div>
 
-  <div>
-    <div class="card" style="position: sticky; top: 20px;">
-      <h3>Dice Roller</h3>
-      <div class="dice-grid">
-        <button class="dice-btn" onclick="rollDice(4)">d4</button>
-        <button class="dice-btn" onclick="rollDice(6)">d6</button>
-        <button class="dice-btn" onclick="rollDice(8)">d8</button>
-        <button class="dice-btn" onclick="rollDice(10)">d10</button>
-        <button class="dice-btn" onclick="rollDice(12)">d12</button>
-        <button class="dice-btn" onclick="rollDice(20)">d20</button>
-        <button class="dice-btn" onclick="rollDice(100)">d100</button>
-      </div>
-
-      <div style="margin-top: 15px; display: flex; gap: 8px;">
-        <input type="number" id="diceCount" value="1" min="1" style="width: 60px;" placeholder="Qty">
-        <input type="number" id="diceMod" value="0" style="width: 60px;" placeholder="Mod">
-        <button class="btn" style="flex: 1;" onclick="rollCustom()">Roll Custom</button>
-      </div>
-
-      <h3 style="margin-top: 20px;">Roll History</h3>
-      <div class="log-box" id="rollLog"></div>
-      <button class="btn btn-danger" onclick="clearLog()" style="margin-top: 8px; width: 100%;">Clear Log</button>
-    </div>
-  </div>
+  <div class="wiki-grid" id="wikiGrid"></div>
 </div>
 
 <script>
-  function adjustHP(direction) {
-    const hpInput = document.getElementById('curHp');
-    const changeInput = document.getElementById('hpChange');
-    let current = parseInt(hpInput.value) || 0;
-    let amount = parseInt(changeInput.value) || 0;
+  const wikiData = [
+    // BLOCKS
+    { name: "Diamond Ore", type: "block", cat: ["block", "building"], meta: "Tool Required: Iron Pickaxe+", desc: "Rare underground ore found below Y=16 (most common around Y=-58). Drops Diamond, essential for high-tier gear and enchanting tables.", stats: { Hardness: "3.0", Renewable: "No", Stack: "64" } },
+    { name: "Redstone Dust", type: "block", cat: ["block", "redstone"], meta: "Component: Wiring", desc: "Placed on surfaces to transmit power signals. Used to automate doors, pistons, farms, and complex mechanisms.", stats: { Hardness: "0.0", Renewable: "Yes (Witches)", Stack: "64" } },
+    { name: "Obsidian", type: "block", cat: ["block", "building"], meta: "Tool Required: Diamond Pickaxe+", desc: "Blast-resistant block created when water touches lava source blocks. Required to build Nether Portals and Enchanting Tables.", stats: { Hardness: "50", BlastResist: "1,200", Stack: "64" } },
+    { name: "Observer", type: "block", cat: ["block", "redstone"], meta: "Component: Detector", desc: "Redstone component that detects block state updates directly in front of it and emits a short redstone pulse from the back.", stats: { Hardness: "3.5", Renewable: "Yes", Stack: "64" } },
+    { name: "TNT", type: "block", cat: ["block", "redstone"], meta: "Component: Explosive", desc: "Explosive block primed by redstone, fire, or explosions. Used for mining, demolition, and weaponry.", stats: { Hardness: "0.0", Renewable: "Yes", Stack: "64" } },
+    { name: "Beacon", type: "block", cat: ["block", "building"], meta: "Utility: Buffs", desc: "Constructed atop a pyramid of iron, gold, diamond, emerald, or netherite blocks to project a beam that grants status effects to nearby players.", stats: { Hardness: "3.0", LightLevel: "15", Stack: "64" } },
+    { name: "Ancient Debris", type: "block", cat: ["block", "building"], meta: "Tool Required: Diamond Pickaxe+", desc: "Extremely rare Nether ore found mostly at Y=15. Smelted into Netherite Scraps to craft Netherite Ingot.", stats: { Hardness: "30", BlastResist: "1,200", Stack: "64" } },
+    { name: "Crafting Table", type: "block", cat: ["block", "building"], meta: "Utility: Crafting", desc: "Fundamental utility block providing a 3x3 crafting grid necessary for crafting the majority of tools, gear, and items.", stats: { Hardness: "2.5", Renewable: "Yes", Stack: "64" } },
 
-    current += (amount * direction);
-    hpInput.value = Math.max(0, current);
-    changeInput.value = '';
-  }
+    // MOBS
+    { name: "Creeper", type: "mob", cat: ["mob", "hostile"], meta: "Type: Hostile", desc: "Silent hostile mob that approaches players stealthily and explodes, destroying terrain and dealing massive area damage.", stats: { Health: "20 (10x ♥)", Behavior: "Hostile", Drop: "Gunpowder" } },
+    { name: "Ender Dragon", type: "mob", cat: ["mob", "hostile"], meta: "Type: Boss", desc: "The primary boss mob found in The End dimension. Healed by End Crystals atop obsidian pillars; defeating it opens the End City portal.", stats: { Health: "200 (100x ♥)", Behavior: "Hostile", Drop: "Dragon Egg, EXP" } },
+    { name: "Zombie", type: "mob", cat: ["mob", "hostile"], meta: "Type: Undead Hostile", desc: "Common melee hostile mob that spawns in low light levels. Attacks players and villagers; burns in direct sunlight.", stats: { Health: "20 (10x ♥)", Behavior: "Hostile", Drop: "Rotten Flesh" } },
+    { name: "Skeleton", type: "mob", cat: ["mob", "hostile"], meta: "Type: Undead Ranged", desc: "Ranged attacker equipped with a bow. Shoots arrows at players and iron golems from distance; burns in direct sunlight.", stats: { Health: "20 (10x ♥)", Behavior: "Hostile", Drop: "Bones, Arrows" } },
+    { name: "Villager", type: "mob", cat: ["mob", "passive"], meta: "Type: Passive", desc: "Passive NPC residing in villages. Players can trade items and emeralds with them based on their assigned workstation profession.", stats: { Health: "20 (10x ♥)", Behavior: "Passive", Drop: "None" } },
+    { name: "Iron Golem", type: "mob", cat: ["mob", "passive"], meta: "Type: Utility / Neutral", desc: "Strong defender constructed from iron blocks or spawned by villagers. Protects villagers and attacks hostile mobs aggressively.", stats: { Health: "100 (50x ♥)", Behavior: "Neutral", Drop: "Iron Ingots" } },
+    { name: "Enderman", type: "mob", cat: ["mob", "hostile"], meta: "Type: Neutral / Teleporting", desc: "Tall mob capable of picking up blocks and teleporting. Becomes extremely aggressive when directly looked at or attacked.", stats: { Health: "40 (20x ♥)", Behavior: "Neutral", Drop: "Ender Pearl" } },
+    { name: "Warden", type: "mob", cat: ["mob", "hostile"], meta: "Type: Blind Hostile", desc: "Extremely powerful mob spawned by Sculk Shriekers in the Deep Dark. Blind, but hunts via vibrations, smell, and a sonic boom attack.", stats: { Health: "500 (250x ♥)", Behavior: "Hostile", Drop: "Sculk Catalyst" } }
+  ];
 
-  function addWeaponRow() {
-    const table = document.getElementById('weaponTable').getElementsByTagName('tbody')[0];
-    const newRow = table.insertRow();
-    newRow.innerHTML = `
-      <td><input type="text" placeholder="Weapon Name"></td>
-      <td><input type="text" placeholder="+0"></td>
-      <td><input type="text" placeholder="1d6"></td>
-      <td><button class="btn" onclick="alert('Configure weapon details in fields to roll')">Attack</button></td>
-    `;
-  }
+  let currentCategory = 'all';
 
-  function logResult(title, details, total) {
-    const log = document.getElementById('rollLog');
-    const entry = document.createElement('div');
-    entry.className = 'log-entry';
-    entry.innerHTML = `<strong>${title}</strong>: ${details} = <span class="total">${total}</span>`;
-    log.prepend(entry);
-  }
+  function renderCards(data) {
+    const grid = document.getElementById('wikiGrid');
+    grid.innerHTML = '';
 
-  function rollDice(sides) {
-    const roll = Math.floor(Math.random() * sides) + 1;
-    logResult(`d${sides}`, `[${roll}]`, roll);
-  }
-
-  function rollCustom() {
-    const count = parseInt(document.getElementById('diceCount').value) || 1;
-    const mod = parseInt(document.getElementById('diceMod').value) || 0;
-    let rolls = [];
-    let sum = 0;
-
-    for (let i = 0; i < count; i++) {
-      let r = Math.floor(Math.random() * 6) + 1; // Default d6 for custom if unspecified
-      rolls.push(r);
-      sum += r;
+    if (data.length === 0) {
+      grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 40px;">No matching blocks or mobs found.</p>';
+      return;
     }
 
-    let total = sum + mod;
-    let modStr = mod >= 0 ? `+${mod}` : `${mod}`;
-    logResult(`${count}d6${modStr}`, `(${rolls.join('+')}) ${modStr}`, total);
+    data.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'wiki-card';
+
+      let statsHtml = '';
+      for (const [key, val] of Object.entries(item.stats)) {
+        statsHtml += `<div class="stat-row"><span class="stat-label">${key}:</span><span class="stat-val">${val}</span></div>`;
+      }
+
+      const badgeClass = item.type === 'block' ? 'badge-block' : 'badge-mob';
+
+      card.innerHTML = `
+        <div>
+          <div class="card-header">
+            <span class="card-title">${item.name}</span>
+            <span class="card-badge ${badgeClass}">${item.type}</span>
+          </div>
+          <div class="card-meta">${item.meta}</div>
+          <p class="card-desc">${item.desc}</p>
+        </div>
+        <div class="card-stats">
+          ${statsHtml}
+        </div>
+      `;
+      grid.appendChild(card);
+    });
   }
 
-  function rollWeapon(name, mod, die, dmgMod) {
-    // Attack Roll
-    const atkRoll = Math.floor(Math.random() * 20) + 1;
-    const atkTotal = atkRoll + mod;
-    logResult(`${name} (To Hit)`, `[${atkRoll}] + ${mod}`, atkTotal);
+  function filterData() {
+    const query = document.getElementById('searchInput').value.toLowerCase();
+    
+    const filtered = wikiData.filter(item => {
+      const matchesSearch = item.name.toLowerCase().includes(query) || 
+                            item.desc.toLowerCase().includes(query);
+      const matchesCat = currentCategory === 'all' || item.cat.includes(currentCategory);
+      return matchesSearch && matchesCat;
+    });
 
-    // Damage Roll
-    const dmgRoll = Math.floor(Math.random() * die) + 1;
-    const dmgTotal = dmgRoll + dmgMod;
-    logResult(`${name} (Damage)`, `[${dmgRoll}] + ${dmgMod}`, dmgTotal);
+    renderCards(filtered);
   }
+
+  function setCategory(cat, btn) {
+    currentCategory = cat;
+    document.querySelectorAll('.tag-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    filterData();
+  }
+
+  // Initial render
+  renderCards(wikiData);
 </script>
 </body>
 </html>
